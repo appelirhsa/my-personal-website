@@ -1,0 +1,26 @@
+{
+  "products": [],
+  "discounts": [],
+  "settings": {
+    "enabled": true,
+    "store_name": "Appelirhsa",
+    "tagline": "Built to Last",
+    "announcement": "Free delivery on orders above R1 000",
+    "banner_title": "Quality products and expert services",
+    "banner_text": "Shop physical products, instant digital downloads and professional services, all in one place.",
+    "banner_image": "",
+    "intro": "Electronic and electrical products and services, made and delivered personally.",
+    "seller_name": "Aphiwe Mthembu",
+    "seller_address": "Pietermaritzburg, South Africa",
+    "seller_email": "aphiwem@appelirhsa.co.za",
+    "seller_phone": "0619145456",
+    "shipping_flat_cents": 9900,
+    "free_shipping_over_cents": 100000,
+    "allow_collection": true,
+    "collection_note": "Collection by arrangement after your order is confirmed.",
+    "eft_instructions": "",
+    "notify_email": "aphiwe.net@gmail.com",
+    "download_limit": 5,
+    "return_days": 7
+  }
+}
