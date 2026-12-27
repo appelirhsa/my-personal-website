@@ -1,55 +1,51 @@
 {% extends "store_base.html" %}
 {% block main %}
-{% set seller = store.seller_name or s.hero.name %}
-<article class="wrap case legal-page">
-  <h1>Terms of Sale</h1>
-  <p class="lead">Last updated {{ legal_updated }}. These terms apply to everything bought on this website. They are written to comply with the Consumer Protection Act 68 of 2008 (CPA) and the Electronic Communications and Transactions Act 25 of 2002 (ECTA).</p>
-  <div class="prose">
-    <h2>1. Who you are buying from</h2>
-    <p><strong>Seller:</strong> {{ seller }}, an individual trading from {{ store.seller_address or s.contact.location or 'South Africa' }}.<br>
-    <strong>Email:</strong> <a href="mailto:{{ store.seller_email }}">{{ store.seller_email }}</a>{% if store.seller_phone %}<br><strong>Phone:</strong> {{ store.seller_phone }}{% endif %}<br>
-    The seller is not registered for VAT, so prices do not include VAT.</p>
+<section class="wrap page-head"><h1>Checkout</h1></section>
+<section class="wrap block tight">
+  {% if not me %}<p class="notice">Have an account? <a href="/account/login?next=/checkout"><u>Log in</u></a> to check out faster, or just continue as a guest.</p>{% endif %}
+  <div class="checkout-grid">
+    <form id="checkout-form" class="stack" novalidate>
+      <h3>Your details</h3>
+      <label>Full name<input name="name" required maxlength="100" autocomplete="name" value="{{ me.name if me else '' }}"></label>
+      <label>Email<input name="email" type="email" required maxlength="254" autocomplete="email" value="{{ me.email if me else '' }}"></label>
+      <label>Phone (optional)<input name="phone" maxlength="30" autocomplete="tel" value="{{ me.phone if me else '' }}"></label>
 
-    <h2>2. What is sold</h2>
-    <p>The shop sells physical products, digital downloads, services with a fixed price, and services that are priced by quotation. Each item's page describes what you get. Photographs are for illustration, and colours may vary slightly on different screens. SecurePulse and the other projects shown in the portfolio section are not for sale.</p>
+      <fieldset id="ship-box" hidden>
+        <legend>Delivery</legend>
+        <label class="check"><input type="radio" name="shipping" value="delivery" checked> Courier delivery</label>
+        {% if store.allow_collection %}<label class="check"><input type="radio" name="shipping" value="collect"> Collect ({{ store.collection_note }})</label>{% endif %}
+        <div id="addr" class="stack">
+          <label>Street address<input name="line1" maxlength="120" autocomplete="address-line1"></label>
+          <label>Apartment, unit (optional)<input name="line2" maxlength="120" autocomplete="address-line2"></label>
+          <label>Suburb<input name="suburb" maxlength="120" autocomplete="address-level3"></label>
+          <label>City<input name="city" maxlength="120" autocomplete="address-level2"></label>
+          <label>Province<input name="province" maxlength="120" autocomplete="address-level1"></label>
+          <label>Postal code<input name="postcode" maxlength="12" autocomplete="postal-code"></label>
+        </div>
+      </fieldset>
 
-    <h2>3. Prices and payment</h2>
-    <p>All prices are in South African rand (ZAR). The price that applies is the one shown when you place your order. Delivery is shown separately at checkout before you pay. You can pay by:</p>
-    <ul>
-      {% if store.payfast %}<li>card or instant EFT through PayFast. Payment is made on PayFast's secure page and I never see your card details;</li>{% endif %}
-      {% if store.eft %}<li>manual EFT, using the bank details shown after you order. Your order is held for 5 days and cancelled automatically if payment isn't received.</li>{% endif %}
-    </ul>
-    <p>If I discover a pricing error after you order, I will tell you and you may confirm the order at the correct price or cancel it for a full refund.</p>
+      <fieldset id="book-box" hidden>
+        <legend>Booking</legend>
+        <label>Preferred date<input type="date" name="preferred_date"></label>
+        <label>Preferred time (optional)<input name="preferred_time" maxlength="60" placeholder="e.g. morning, or 14:00"></label>
+        <p class="muted small-print">This is a request. I confirm the final date and time with you by email.</p>
+      </fieldset>
 
-    <h2>4. Orders and acceptance</h2>
-    <p>Your order is a request to buy. The agreement is concluded when payment is received (or, for a free order, when you place it), and you will see this on your order page and in your confirmation email. I may decline an order if an item is no longer available, and will then refund anything you paid.</p>
+      <label>Notes (optional)<textarea name="notes" rows="3" maxlength="1000"></textarea></label>
 
-    <h2>5. Quotes</h2>
-    <p>For services priced by quotation, you send an enquiry and I reply with a written quote. A quote is not binding on you, and the agreement starts only when you accept it in writing and, where required, pay. Unless a quote says otherwise it is valid for 14 days.</p>
+      <fieldset>
+        <legend>Payment</legend>
+        {% if store.payfast %}<label class="check"><input type="radio" name="payment" value="payfast" checked> Card or instant EFT through PayFast (secure, hosted by PayFast)</label>{% endif %}
+        {% if store.eft %}<label class="check"><input type="radio" name="payment" value="eft" {{ '' if store.payfast else 'checked' }}> Manual EFT (bank details shown after you order)</label>{% endif %}
+        {% if not store.payfast and not store.eft %}<p class="bad">Payments aren't switched on yet. Please <a href="/contact"><u>contact me</u></a> to order.</p>{% endif %}
+      </fieldset>
 
-    <h2>6. Delivery and digital downloads</h2>
-    <p>Delivery of physical goods, collection and digital downloads are explained in <a href="/shipping-returns">Shipping, Delivery and Returns</a>.</p>
-
-    <h2>7. Services and bookings</h2>
-    <p>For fixed-price services, the date and time you choose at checkout is a request. I confirm the final arrangement by email. Services are performed with reasonable care and skill, as the CPA requires. If you need to reschedule, please tell me at least 48 hours before the agreed time. If I cannot provide the service, I will offer a new time or refund you in full.</p>
-
-    <h2>8. Cancellation and returns</h2>
-    <p>You have a {{ store.return_days }}-day cooling-off period for most purchases, and the right to return defective goods. The details, including the exceptions the law allows, are in <a href="/shipping-returns">Shipping, Delivery and Returns</a>.</p>
-
-    <h2>9. Defects and warranty</h2>
-    <p>Goods must be of good quality and free of defects. If a product is defective you may, within 6 months of delivery, return it for repair, replacement or a refund, as the CPA provides. Nothing in these terms limits your rights under the CPA.</p>
-
-    <h2>10. Personal information</h2>
-    <p>How I handle your information is explained in the <a href="/privacy">Privacy Policy</a>.</p>
-
-    <h2>11. Liability</h2>
-    <p>To the fullest extent the law allows, my liability for any claim is limited to the amount you paid for the item concerned. This does not exclude liability that cannot lawfully be excluded, such as for gross negligence or for defective goods.</p>
-
-    <h2>12. Complaints and disputes</h2>
-    <p>Please email me first so I can put things right. If we cannot resolve a complaint you may approach the National Consumer Commission or the Consumer Goods and Services Ombud, or take the matter to the consumer court or any court of competent jurisdiction. These terms are governed by South African law.</p>
-
-    <h2>13. Changes</h2>
-    <p>I may update these terms. The version in force when you place an order applies to that order.</p>
+      <label class="check"><input type="checkbox" name="accept_terms" required> I have read and accept the <a href="/terms-of-sale" target="_blank" rel="noopener"><u>Terms of Sale</u></a>, <a href="/shipping-returns" target="_blank" rel="noopener"><u>Shipping and Returns</u></a> and <a href="/privacy" target="_blank" rel="noopener"><u>Privacy Policy</u></a>.</label>
+      <div class="hp" aria-hidden="true"><input name="website" tabindex="-1" autocomplete="off"></div>
+      <button class="btn dark" id="place" type="submit" {% if not store.payfast and not store.eft %}disabled{% endif %}>Place order</button>
+      <p id="co-msg" role="alert" class="bad"></p>
+    </form>
+    <aside class="summary" id="summary" aria-live="polite"></aside>
   </div>
-</article>
+</section>
 {% endblock %}

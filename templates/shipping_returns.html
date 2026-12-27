@@ -1,48 +1,41 @@
 {% extends "store_base.html" %}
-{% block head %}<meta name="robots" content="noindex,nofollow">{% endblock %}
 {% block main %}
-<section class="wrap case">
-  <p class="muted">Order</p>
-  <h1>{{ o.number }}</h1>
-  <p>
-    {% if o.payment_status == 'paid' %}<span class="status ok">Paid</span>{% elif o.payment_status == 'pending' %}<span class="status wait">Awaiting payment</span>
-    {% elif o.payment_status == 'refunded' %}<span class="status">Refunded</span>{% else %}<span class="status bad">Cancelled</span>{% endif %}
-    {% if o.payment_status == 'paid' and o.fulfilment == 'fulfilled' %}<span class="status ok">Fulfilled</span>{% elif o.payment_status == 'paid' %}<span class="status wait">Being prepared</span>{% endif %}
-  </p>
+<article class="wrap case legal-page">
+  <h1>Shipping, Delivery and Returns</h1>
+  <p class="lead">Last updated {{ legal_updated }}.</p>
+  <div class="prose">
+    <h2>1. Physical goods</h2>
+    <p>Delivery within South Africa is by courier at a flat rate of {{ store.shipping_flat_cents | rand }}{% if store.free_shipping_over_cents %}, free on orders of {{ store.free_shipping_over_cents | rand }} or more{% endif %}. The delivery cost is shown at checkout before you pay.
+    {% if store.allow_collection %} You can also choose collection: {{ store.collection_note }}{% endif %}</p>
+    <p>I aim to dispatch paid orders within 5 business days and will email you the tracking details. Delivery times depend on the courier and are estimates, not guarantees. If your order has not been delivered within a reasonable time you may cancel it and I will refund you in full. Risk in the goods passes to you when they are delivered to you or your courier-confirmed address.</p>
+    <p>Please check the parcel when it arrives and tell me within 5 days if it is damaged or incorrect.</p>
 
-  {% if cancelled and o.payment_status == 'pending' %}<p class="notice">Your payment wasn't completed. You can try again below.</p>{% endif %}
+    <h2>2. Digital downloads</h2>
+    <p>After payment is received, your order page shows a private download link for each file (the link is also emailed to you if email is switched on). Each link works for a limited number of downloads. If you lose access or a download fails, email me and I will reset it. Please do not share your link or the files.</p>
 
-  {% if o.payment_status == 'pending' and pf %}
-    <form id="pf-form" action="{{ pf.action }}" method="post" class="notice">
-      {% for k, v in pf.fields %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endfor %}
-      <p><strong>Pay {{ o.total_cents | rand }} securely with PayFast.</strong> You will be redirected to PayFast's payment page. I never see your card details.</p>
-      {% if pf.sandbox %}<p class="bad">Test mode: no real money moves.</p>{% endif %}
-      <button class="btn dark" type="submit">Pay now</button>
-    </form>
-  {% elif o.payment_status == 'pending' and o.payment_method == 'eft' %}
-    <div class="notice"><strong>Pay by EFT</strong><p style="white-space:pre-line">{{ eft }}</p>
-      <p>Use <strong>{{ o.number }}</strong> as your payment reference and email proof of payment to {{ store.seller_email }}. Your order is held for 5 days.</p></div>
-  {% endif %}
+    <h2>3. Services</h2>
+    <p>Services are delivered as agreed after booking or quote acceptance. See the <a href="/terms-of-sale">Terms of Sale</a> for rescheduling.</p>
 
-  {% if o.payment_status == 'paid' %}
-    {% for i in o['items'] if i.download_token %}
-      {% if loop.first %}<h3>Your downloads</h3><div class="files">{% endif %}
-      <a href="/download/{{ i.download_token }}"><span>{{ i.title }}</span><span>{{ limit - i.downloads }} download{{ '' if limit - i.downloads == 1 else 's' }} left</span></a>
-      {% if loop.last %}</div>{% endif %}
-    {% endfor %}
-    {% if o.tracking %}<p><strong>Delivery / tracking:</strong> {{ o.tracking }}</p>{% endif %}
-    {% if o.preferred_date %}<p><strong>Booking request:</strong> {{ o.preferred_date }}{% if o.preferred_time %}, {{ o.preferred_time }}{% endif %}. I will confirm by email.</p>{% endif %}
-  {% endif %}
+    <h2>4. Cooling-off: cancel within {{ store.return_days }} days</h2>
+    <p>Under section 44 of ECTA, when you buy online you may cancel without giving a reason and without penalty:</p>
+    <ul>
+      <li>for goods, within {{ store.return_days }} days of receiving them;</li>
+      <li>for services, within {{ store.return_days }} days of the agreement being concluded.</li>
+    </ul>
+    <p>To use it, email <a href="mailto:{{ store.seller_email }}">{{ store.seller_email }}</a> with your order number. Return goods unused and in their original packaging. The only cost you carry is the direct cost of returning them. I refund the price you paid, to the method you used, within 30 days of your cancellation.</p>
+    <p><strong>Exceptions.</strong> ECTA does not give this right for certain purchases (section 42), and I apply these exceptions:</p>
+    <ul>
+      <li>digital files, once you have started downloading them (a digital file cannot be returned);</li>
+      <li>services that began with your agreement before the cooling-off period ended. If you cancel part-way, you pay for the work already done;</li>
+      <li>goods made or personalised to your specification;</li>
+      <li>anything the law lists as an exception.</li>
+    </ul>
 
-  <h3 style="margin-top:36px">Items</h3>
-  <div class="list">
-    {% for i in o['items'] %}<div class="row"><div class="row-head"><span>{{ i.qty }} × {{ i.title }}</span><span>{{ (i.unit_cents * i.qty) | rand }}</span></div></div>{% endfor %}
-    <div class="row"><div class="row-head"><span>Subtotal</span><span>{{ o.subtotal_cents | rand }}</span></div></div>
-    {% if o.discount_cents %}<div class="row"><div class="row-head"><span>Discount ({{ o.discount_code }})</span><span>−{{ o.discount_cents | rand }}</span></div></div>{% endif %}
-    {% if o.shipping_method != 'none' %}<div class="row"><div class="row-head"><span>{{ 'Collection' if o.shipping_method == 'collect' else 'Delivery' }}</span><span>{{ o.shipping_cents | rand }}</span></div></div>{% endif %}
-    <div class="row"><div class="row-head"><strong>Total</strong><strong>{{ o.total_cents | rand }}</strong></div></div>
+    <h2>5. Faulty goods</h2>
+    <p>If goods are defective or not as described you are protected by the CPA, which lets you return them within 6 months for repair, replacement or a refund. Email me with your order number and a photo of the problem. I will arrange collection or return at my cost.</p>
+
+    <h2>6. Refunds</h2>
+    <p>Refunds go back to the way you paid. PayFast and bank processing can take several business days to show in your account.</p>
   </div>
-  {% if o.address and o.address.line1 %}<p class="muted" style="margin-top:20px">Delivering to: {{ o.address.line1 }}{% if o.address.line2 %}, {{ o.address.line2 }}{% endif %}, {{ o.address.suburb }}, {{ o.address.city }}, {{ o.address.postcode }}</p>{% endif %}
-  <p class="muted small-print" style="margin-top:24px">Keep this page's link: it is your receipt and your access to downloads. Questions? <a href="mailto:{{ store.seller_email }}"><u>{{ store.seller_email }}</u></a>. <a href="/shipping-returns"><u>Returns and cancellations</u></a>.</p>
-</section>
+</article>
 {% endblock %}

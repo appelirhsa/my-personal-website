@@ -1,51 +1,46 @@
 {% extends "store_base.html" %}
+{% block head %}<meta name="robots" content="noindex,nofollow">{% endblock %}
 {% block main %}
-<section class="wrap page-head"><h1>Checkout</h1></section>
 <section class="wrap block tight">
-  {% if not me %}<p class="notice">Have an account? <a href="/account/login?next=/checkout"><u>Log in</u></a> to check out faster, or just continue as a guest.</p>{% endif %}
-  <div class="checkout-grid">
-    <form id="checkout-form" class="stack" novalidate>
-      <h3>Your details</h3>
-      <label>Full name<input name="name" required maxlength="100" autocomplete="name" value="{{ me.name if me else '' }}"></label>
-      <label>Email<input name="email" type="email" required maxlength="254" autocomplete="email" value="{{ me.email if me else '' }}"></label>
-      <label>Phone (optional)<input name="phone" maxlength="30" autocomplete="tel" value="{{ me.phone if me else '' }}"></label>
-
-      <fieldset id="ship-box" hidden>
-        <legend>Delivery</legend>
-        <label class="check"><input type="radio" name="shipping" value="delivery" checked> Courier delivery</label>
-        {% if store.allow_collection %}<label class="check"><input type="radio" name="shipping" value="collect"> Collect ({{ store.collection_note }})</label>{% endif %}
-        <div id="addr" class="stack">
-          <label>Street address<input name="line1" maxlength="120" autocomplete="address-line1"></label>
-          <label>Apartment, unit (optional)<input name="line2" maxlength="120" autocomplete="address-line2"></label>
-          <label>Suburb<input name="suburb" maxlength="120" autocomplete="address-level3"></label>
-          <label>City<input name="city" maxlength="120" autocomplete="address-level2"></label>
-          <label>Province<input name="province" maxlength="120" autocomplete="address-level1"></label>
-          <label>Postal code<input name="postcode" maxlength="12" autocomplete="postal-code"></label>
-        </div>
-      </fieldset>
-
-      <fieldset id="book-box" hidden>
-        <legend>Booking</legend>
-        <label>Preferred date<input type="date" name="preferred_date"></label>
-        <label>Preferred time (optional)<input name="preferred_time" maxlength="60" placeholder="e.g. morning, or 14:00"></label>
-        <p class="muted small-print">This is a request. I confirm the final date and time with you by email.</p>
-      </fieldset>
-
-      <label>Notes (optional)<textarea name="notes" rows="3" maxlength="1000"></textarea></label>
-
-      <fieldset>
-        <legend>Payment</legend>
-        {% if store.payfast %}<label class="check"><input type="radio" name="payment" value="payfast" checked> Card or instant EFT through PayFast (secure, hosted by PayFast)</label>{% endif %}
-        {% if store.eft %}<label class="check"><input type="radio" name="payment" value="eft" {{ '' if store.payfast else 'checked' }}> Manual EFT (bank details shown after you order)</label>{% endif %}
-        {% if not store.payfast and not store.eft %}<p class="bad">Payments aren't switched on yet. Please <a href="/contact"><u>contact me</u></a> to order.</p>{% endif %}
-      </fieldset>
-
-      <label class="check"><input type="checkbox" name="accept_terms" required> I have read and accept the <a href="/terms-of-sale" target="_blank" rel="noopener"><u>Terms of Sale</u></a>, <a href="/shipping-returns" target="_blank" rel="noopener"><u>Shipping and Returns</u></a> and <a href="/privacy" target="_blank" rel="noopener"><u>Privacy Policy</u></a>.</label>
-      <div class="hp" aria-hidden="true"><input name="website" tabindex="-1" autocomplete="off"></div>
-      <button class="btn dark" id="place" type="submit" {% if not store.payfast and not store.eft %}disabled{% endif %}>Place order</button>
-      <p id="co-msg" role="alert" class="bad"></p>
-    </form>
-    <aside class="summary" id="summary" aria-live="polite"></aside>
+  <div class="acct-top"><div><h1>My account</h1><p class="muted">{{ me.email }}</p></div><button class="btn soft" type="button" data-logout>Log out</button></div>
+  <div class="acct-grid">
+    <div class="card">
+      <h2 class="sec">Orders</h2>
+      {% if orders %}
+      <div class="list">{% for o in orders %}
+        <a class="row order-row" href="/order/{{ o.number }}?t={{ o.token }}">
+          <span><b>{{ o.number }}</b><small class="muted"> · {{ o.created[:10] }}</small></span>
+          <span class="status {{ 'ok' if o.payment_status == 'paid' else ('wait' if o.payment_status == 'pending' else 'bad') }}">{{ {'paid': 'Paid', 'pending': 'Awaiting payment', 'refunded': 'Refunded', 'cancelled': 'Cancelled'}[o.payment_status] }}</span>
+          <span>{{ o.total_cents | rand }}</span>
+        </a>{% endfor %}</div>
+      {% else %}<p class="muted">No orders yet. <a href="/shop"><u>Start shopping</u></a>.</p>{% endif %}
+    </div>
+    <div>
+      <div class="card"><h2 class="sec">Your details</h2>
+        <form class="stack" data-auth="/api/shop/profile" data-done="Saved.">
+          <label>Name<input name="name" value="{{ me.name }}" required minlength="2" maxlength="100"></label>
+          <label>Phone<input name="phone" value="{{ me.phone }}" maxlength="30" autocomplete="tel"></label>
+          <button class="btn dark" type="submit">Save</button><p class="form-msg bad" role="alert"></p>
+        </form>
+        {% if linked %}<p class="muted small-print" style="margin-top:12px">Connected: {{ linked | map('capitalize') | join(', ') }}</p>{% endif %}
+      </div>
+      <div class="card"><h2 class="sec">Password</h2>
+        {% if me.has_password %}
+        <form class="stack" data-auth="/api/shop/password" data-done="Password changed.">
+          <label>Current password<input type="password" name="current" required autocomplete="current-password" maxlength="200"></label>
+          <label>New password<input type="password" name="new" required minlength="10" maxlength="200" autocomplete="new-password"></label>
+          <button class="btn dark" type="submit">Change password</button><p class="form-msg bad" role="alert"></p>
+        </form>
+        {% else %}<p class="muted">You sign in with {{ (linked or ['a social account']) | map('capitalize') | join(', ') }}. To also sign in with a password, <a href="/account/forgot"><u>set one by email</u></a>.</p>{% endif %}
+      </div>
+      <div class="card"><h2 class="sec">Delete account</h2>
+        <p class="muted small-print">Removes your login and anonymises your orders (we keep totals, not your name or address). Unpaid orders are cancelled. This can't be undone.</p>
+        <form class="stack" data-auth="/api/shop/delete-account" data-confirm="Delete your account permanently?" data-next="/shop">
+          <label>{{ 'Your password' if me.has_password else 'Type DELETE to confirm' }}<input type="{{ 'password' if me.has_password else 'text' }}" name="password" required maxlength="200" autocomplete="off"></label>
+          <button class="btn danger" type="submit">Delete my account</button><p class="form-msg bad" role="alert"></p>
+        </form>
+      </div>
+    </div>
   </div>
 </section>
 {% endblock %}

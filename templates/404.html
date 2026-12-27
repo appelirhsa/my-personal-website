@@ -1,38 +1,8 @@
-{% macro ico(name, cls="") %}{% set paths = {"user": "<circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21c0-4 3.6-7 8-7s8 3 8 7\"/>", "cart": "<path d=\"M3 4h2.2l2.1 11h10.4l2-8H6.4\"/><circle cx=\"9.5\" cy=\"19.5\" r=\"1.5\"/><circle cx=\"17\" cy=\"19.5\" r=\"1.5\"/>", "truck": "<path d=\"M2 6h11v10H2z\"/><path d=\"M13 9h4.5L21 12.5V16h-8\"/><circle cx=\"6.5\" cy=\"17.5\" r=\"1.8\"/><circle cx=\"17\" cy=\"17.5\" r=\"1.8\"/>", "lock": "<rect x=\"5\" y=\"11\" width=\"14\" height=\"10\" rx=\"2\"/><path d=\"M8 11V8a4 4 0 0 1 8 0v3\"/>", "return": "<path d=\"M9 14 4 9l5-5\"/><path d=\"M4 9h10a6 6 0 0 1 0 12h-3\"/>", "bolt": "<path d=\"M13 2 4 14h7l-1 8 9-12h-7z\"/>", "menu": "<path d=\"M4 6h16M4 12h16M4 18h16\"/>", "out": "<path d=\"M7 17 17 7M8 7h9v9\"/>", "back": "<path d=\"M19 12H5M11 6l-6 6 6 6\"/>", "check": "<path d=\"m5 12.5 4.5 4.5L19 7.5\"/>"} %}<svg class="ico {{ cls }}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">{{ paths[name] | safe }}</svg>{% endmacro %}
-
-{% macro pcard(p) %}
-{% set sold = p.kind == 'physical' and p.stock is not none and p.stock == 0 %}
-<article class="pcard">
-  <a class="pimg" href="/shop/{{ p.id | urlencode }}" aria-label="{{ p.title }}">
-    {% if p.images and (p.images[0] | safe_url) %}<img src="{{ p.images[0] | safe_url }}" alt="" loading="lazy">{% else %}<span class="noimg">{{ p.title[:1] }}</span>{% endif %}
-    {% if sold %}<span class="badge">Sold out</span>
-    {% elif p.compare_at_cents and p.price_cents %}<span class="badge sale">-{{ ((1 - p.price_cents / p.compare_at_cents) * 100) | round | int }}%</span>
-    {% elif p.kind != 'physical' %}<span class="badge kind">{{ 'Digital' if p.kind == 'digital' else 'Service' }}</span>{% endif %}
-  </a>
-  <div class="pbody">
-    <a class="ptitle" href="/shop/{{ p.id | urlencode }}">{{ p.title }}</a>
-    {% if p.summary %}<p class="psum">{{ p.summary }}</p>{% endif %}
-    <p class="price">
-      {% if p.kind == 'service_quote' %}{% if p.price_cents %}From {{ p.price_cents | rand }}{% else %}Get a quote{% endif %}
-      {% else %}{{ p.price_cents | rand }}{% if p.compare_at_cents %} <s>{{ p.compare_at_cents | rand }}</s>{% endif %}{% endif %}
-    </p>
-    {% if sold %}<span class="btn soft small" aria-disabled="true">Sold out</span>
-    {% elif p.kind in ('physical', 'digital') %}<button class="btn dark small" type="button" data-add="{{ p.id }}" data-kind="{{ p.kind }}" data-quick>Add to cart</button>
-    {% else %}<a class="btn soft small" href="/shop/{{ p.id | urlencode }}">{{ 'Book now' if p.kind == 'service_fixed' else 'Request quote' }}</a>{% endif %}
-  </div>
-</article>
-{% endmacro %}
-
-{% macro social(store, next='') %}
-{% if store.social %}
-<div class="socials">
-  {% for p in store.social %}
-  <a class="btn social" href="/account/oauth/{{ p.id }}/start{% if next %}?next={{ next | urlencode }}{% endif %}">
-    {% if p.id == 'google' %}<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96h-3.98v3.09C3.26 21.3 7.31 24 12 24z"/><path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62h-3.98a11.86 11.86 0 0 0 0 10.76l3.98-3.09z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09C6.22 6.86 8.87 4.75 12 4.75z"/></svg>
-    {% elif p.id == 'github' %}<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5C5.73.5.5 5.73.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.69 1.25 3.35.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.62 1.59.23 2.76.11 3.05.74.81 1.18 1.83 1.18 3.09 0 4.42-2.69 5.39-5.25 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.73 18.27.5 12 .5Z"/></svg>{% endif %}
-    Continue with {{ p.label }}</a>
-  {% endfor %}
-  <p class="or"><span>or use your email</span></p>
-</div>
-{% endif %}
-{% endmacro %}
+{% extends "base.html" %}
+{% block main %}
+<section class="wrap page-head" style="min-height:50vh">
+  <h1>Page not found</h1>
+  <p class="lead">That page doesn't exist or has moved.</p>
+  <div class="actions"><a class="btn dark" href="/">Back home</a></div>
+</section>
+{% endblock %}

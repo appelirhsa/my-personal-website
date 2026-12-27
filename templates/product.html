@@ -1,46 +1,59 @@
 {% extends "store_base.html" %}
-{% from "_store_macros.html" import pcard, ico %}
+{% from "_store_macros.html" import ico %}
+{% block head %}
+<script type="application/ld+json">{{ {"@context": "https://schema.org", "@type": "Product", "name": p.title, "description": p.summary or p.title,
+ "image": p.images, "sku": p.sku or p.id,
+ "offers": ({"@type": "Offer", "priceCurrency": "ZAR", "price": "%.2f" % (p.price_cents / 100), "availability": ("https://schema.org/OutOfStock" if (p.kind == 'physical' and p.stock is not none and p.stock == 0) else "https://schema.org/InStock")} if p.price_cents is not none else none)} | tojson }}</script>
+{% endblock %}
 {% block main %}
-{% if not browsing %}
-<section class="hero">
-  <div class="wrap hero-in">
-    <div class="hero-text">
-      <p class="eyebrow">{{ store.store_name }}</p>
-      <h1>{{ store.banner_title or store.tagline }}</h1>
-      <p>{{ store.banner_text }}</p>
-      <div class="hero-cta"><a class="btn amber" href="#products">Shop now</a>{% if deals %}<a class="btn ghost" href="/shop?sort=price_asc">See deals</a>{% endif %}</div>
+{% set sold_out = p.kind == 'physical' and p.stock is not none and p.stock == 0 %}
+<section class="wrap case product">
+  <a class="back" href="/shop">{{ ico("back", "sm") }} Back to {{ store.store_name }}{% if p.category %} · <span class="muted">{{ p.category }}</span>{% endif %}</a>
+  <div class="prod-grid">
+    <div class="gallery">
+      <div class="case-media main" id="gal-main">{% if p.images and (p.images[0] | safe_url) %}<img src="{{ p.images[0] | safe_url }}" alt="{{ p.title }}">{% endif %}</div>
+      {% if p.images | length > 1 %}<div class="thumbs">{% for im in p.images %}{% if im | safe_url %}<button type="button" data-img="{{ im | safe_url }}" aria-label="Show image {{ loop.index }}"><img src="{{ im | safe_url }}" alt="" loading="lazy"></button>{% endif %}{% endfor %}</div>{% endif %}
     </div>
-    {% if (store.banner_image | safe_url) %}<div class="hero-img"><img src="{{ store.banner_image | safe_url }}" alt=""></div>{% endif %}
-  </div>
-</section>
-<section class="wrap trust" aria-label="Why shop here">
-  <div><i class="tico">{{ ico("truck") }}</i><b>Delivery</b><span>{% if store.free_shipping_over_cents %}Free over {{ store.free_shipping_over_cents | rand }}{% else %}Courier or collection{% endif %}</span></div>
-  <div><i class="tico">{{ ico("lock") }}</i><b>Secure payment</b><span>Cards &amp; instant EFT via PayFast</span></div>
-  <div><i class="tico">{{ ico("return") }}</i><b>Easy returns</b><span>{{ store.return_days }}-day cooling-off</span></div>
-  <div><i class="tico">{{ ico("bolt") }}</i><b>Instant downloads</b><span>For digital products</span></div>
-</section>
-{% if cats %}
-<section class="wrap block tight"><h2 class="sec">Shop by category</h2>
-  <div class="cat-tiles">{% for c in cats %}<a href="/shop?category={{ c | urlencode }}"><span>{{ c }}</span></a>{% endfor %}</div></section>
-{% endif %}
-{% if featured and products | length > 8 %}<section class="wrap block tight"><h2 class="sec">Featured</h2><div class="pgrid">{% for p in featured %}{{ pcard(p) }}{% endfor %}</div></section>{% endif %}
-{% if deals and products | length > 8 %}<section class="wrap block tight"><h2 class="sec">Deals</h2><div class="pgrid">{% for p in deals %}{{ pcard(p) }}{% endfor %}</div></section>{% endif %}
-{% endif %}
+    <div class="buy">
+      <div class="tags"><span>{{ p.kind_label }}</span>{% if p.category %}<span>{{ p.category }}</span>{% endif %}</div>
+      <h1>{{ p.title }}</h1>
+      {% if p.summary %}<p class="lead">{{ p.summary }}</p>{% endif %}
+      <p class="price big">
+        {% if p.kind == 'service_quote' %}{% if p.price_cents %}From {{ p.price_cents | rand }}{% else %}Quote on request{% endif %}
+        {% else %}{{ p.price_cents | rand }}{% if p.compare_at_cents %} <s>{{ p.compare_at_cents | rand }}</s>{% endif %}{% endif %}
+      </p>
+      <p class="muted small-print">Prices in South African rand (ZAR). {% if store.seller_name %}Sold by {{ store.seller_name }}.{% endif %} No VAT is charged.</p>
+      {% if p.duration %}<p class="muted">Duration: {{ p.duration }}</p>{% endif %}
 
-<section class="wrap block tight" id="products">
-  <div class="listing-top">
-    <h2 class="sec">{% if q %}Results for “{{ q }}”{% elif category %}{{ category }}{% elif browsing %}All products{% else %}New arrivals{% endif %}</h2>
-    <form method="get" class="sort">
-      {% if q %}<input type="hidden" name="q" value="{{ q }}">{% endif %}{% if category %}<input type="hidden" name="category" value="{{ category }}">{% endif %}
-      <label>Sort <select name="sort" onchange="this.form.submit()">
-        {% for k, l in [('', 'Featured'), ('new', 'Newest'), ('price_asc', 'Price: low to high'), ('price_desc', 'Price: high to low')] %}<option value="{{ k }}" {{ 'selected' if sort == k else '' }}>{{ l }}</option>{% endfor %}
-      </select></label>
-      <noscript><button class="btn soft small">Apply</button></noscript>
-    </form>
+      {% if p.kind == 'service_quote' %}
+        <form id="enquiry-form" class="stack" data-product="{{ p.id }}">
+          <h3>Request a quote</h3>
+          <label>Your name<input name="name" required maxlength="100" autocomplete="name"></label>
+          <label>Email<input name="email" type="email" required maxlength="254" autocomplete="email"></label>
+          <label>Phone (optional)<input name="phone" maxlength="30" autocomplete="tel"></label>
+          <label>What do you need?<textarea name="message" rows="5" required minlength="5" maxlength="3000"></textarea></label>
+          <label class="check"><input type="checkbox" name="consent" required> I agree that my details are used to reply to this enquiry, as described in the <a href="/privacy"><u>Privacy Policy</u></a>.</label>
+          <div class="hp" aria-hidden="true"><input name="website" tabindex="-1" autocomplete="off"></div>
+          <button class="btn dark" type="submit">Send enquiry</button>
+          <p id="enquiry-status" role="status"></p>
+        </form>
+      {% elif sold_out %}
+        <button class="btn soft" disabled>Sold out</button>
+      {% else %}
+        <div class="buy-row">
+          {% if p.kind == 'physical' %}
+          <label class="qty">Qty <select id="qty">{% for n in range(1, ([p.stock, 10] | min if p.stock is not none else 10) + 1) %}<option>{{ n }}</option>{% endfor %}</select></label>
+          {% endif %}
+          <button class="btn dark" data-add="{{ p.id }}" data-kind="{{ p.kind }}" type="button">{{ 'Book now' if p.kind == 'service_fixed' else 'Add to cart' }}</button>
+          <a class="btn soft" id="view-cart" href="/cart" hidden>View cart</a>
+        </div>
+        {% if p.kind == 'physical' and p.stock is not none and p.stock <= 5 %}<p class="muted">Only {{ p.stock }} left.</p>{% endif %}
+        {% if p.kind == 'digital' %}<p class="muted">Instant download after payment. Digital items can't be returned once downloaded (see <a href="/shipping-returns"><u>returns</u></a>).</p>{% endif %}
+        {% if p.kind == 'service_fixed' %}<p class="muted">You choose a preferred date at checkout. I confirm the time with you by email.</p>{% endif %}
+      {% endif %}
+    </div>
   </div>
-  {% set list = products if browsing else newest %}
-  {% if list %}<div class="pgrid">{% for p in list %}{{ pcard(p) }}{% endfor %}</div>
-  {% else %}<div class="empty"><p>No matching products{% if q %} for “{{ q }}”{% endif %}.</p><a class="btn dark" href="/shop">Browse everything</a></div>{% endif %}
-  {% if not browsing and products | length > (newest | length) %}<p style="text-align:center;margin-top:28px"><a class="btn soft" href="/shop?sort=new">View all products</a></p>{% endif %}
+  {% if p.description %}<div class="prose" style="margin-top:56px">{{ p.description | md }}</div>{% endif %}
+  <p class="muted small-print" style="margin-top:40px"><a href="/terms-of-sale"><u>Terms of Sale</u></a> · <a href="/shipping-returns"><u>Shipping, delivery and returns</u></a></p>
 </section>
 {% endblock %}

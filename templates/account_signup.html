@@ -1,17 +1,20 @@
 {% extends "store_base.html" %}
-{% block head %}<meta name="robots" content="noindex,nofollow">{% endblock %}
+{% from "_store_macros.html" import social %}
 {% block main %}
 <section class="wrap auth">
   <div class="auth-card">
-    <h1>Choose a new password</h1>
-    {% if token %}
-    <form class="stack" data-auth="/api/shop/reset" data-next="/account">
-      <input type="hidden" name="token" value="{{ token }}">
-      <label>New password<input type="password" name="password" required minlength="10" maxlength="200" autocomplete="new-password"><span class="hint">At least 10 characters.</span></label>
-      <button class="btn dark full" type="submit">Save password and log in</button>
+    <h1>Create your account</h1>
+    <p class="muted">Track orders, re-download your files and check out faster. You can also buy as a guest.</p>
+    {{ social(store) }}
+    <form class="stack" data-auth="/api/shop/signup" data-next="/account">
+      <label>Full name<input name="name" required minlength="2" maxlength="100" autocomplete="name"></label>
+      <label>Email<input type="email" name="email" required autocomplete="email" maxlength="254"></label>
+      <label>Password<input type="password" name="password" required minlength="10" maxlength="200" autocomplete="new-password"><span class="hint">At least 10 characters.</span></label>
+      <label class="check"><input type="checkbox" name="accept_terms" required> I accept the <a href="/terms-of-sale" target="_blank" rel="noopener"><u>Terms of Sale</u></a> and <a href="/privacy" target="_blank" rel="noopener"><u>Privacy Policy</u></a>.</label>
+      <button class="btn dark full" type="submit">Create account</button>
       <p class="form-msg bad" role="alert"></p>
     </form>
-    {% else %}<p class="bad">This reset link is incomplete. <a href="/account/forgot"><u>Request a new one</u></a>.</p>{% endif %}
+    <p class="auth-links"><span>Already have an account? <a href="/account/login"><u>Log in</u></a></span></p>
   </div>
 </section>
 {% endblock %}
