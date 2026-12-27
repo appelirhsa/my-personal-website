@@ -25,7 +25,7 @@ permission **Contents: Read and write**. Copy the token.
 ## 3. Server setup (Ubuntu)
 ```bash
 sudo apt update && sudo apt install -y python3-venv nginx git texlive-latex-recommended texlive-fonts-recommended
-sudo git clone https://github.com/<owner>/<repo>.git /var/www/portfolio
+sudo git clone https://github.com/appelirhsa/my-personal-website.git /var/www/portfolio
 sudo chown -R ubuntu:ubuntu /var/www/portfolio          # use your server user
 cd /var/www/portfolio
 python3 -m venv .venv && .venv/bin/pip install -r server/requirements.txt
