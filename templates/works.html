@@ -1,12 +1,7 @@
-{% extends "base.html" %}
-{% from "_macros.html" import work_card %}
+{% extends "store_base.html" %}
 {% block main %}
-<section class="wrap page-head">
-  <h1>Works</h1>
-  <p class="lead">Engineering, research and software projects.</p>
-</section>
+<section class="wrap page-head"><h1>Your cart</h1></section>
 <section class="wrap block tight">
-  {% if projects %}<div class="work-grid">{% for p in projects %}{{ work_card(p) }}{% endfor %}</div>
-  {% else %}<p class="muted">Projects are on the way.</p>{% endif %}
+  <div id="cart-root"><noscript>The cart needs JavaScript. You can also <a href="/contact"><u>contact me</u></a> to order.</noscript></div>
 </section>
 {% endblock %}

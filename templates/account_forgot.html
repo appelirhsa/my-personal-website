@@ -1,0 +1,15 @@
+{% extends "store_base.html" %}
+{% block main %}
+<section class="wrap auth">
+  <div class="auth-card">
+    <h1>Forgot your password?</h1>
+    <p class="muted">Enter your email and we'll send you a link to choose a new one.</p>
+    <form class="stack" data-auth="/api/shop/forgot" data-done="If that email has an account, a reset link is on its way. It expires in 1 hour. Check your spam folder too.">
+      <label>Email<input type="email" name="email" required autocomplete="email" maxlength="254"></label>
+      <button class="btn dark full" type="submit">Send reset link</button>
+      <p class="form-msg bad" role="alert"></p>
+    </form>
+    <p class="auth-links"><a href="/account/login"><u>Back to log in</u></a></p>
+  </div>
+</section>
+{% endblock %}

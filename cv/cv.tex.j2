@@ -1,0 +1,130 @@
+\#{ CV template. VAR inserts escaped text and BLOCK is logic; everything else is plain LaTeX. }
+\#{ Uses only packages from texlive-latex-base, texlive-latex-recommended and texlive-fonts-recommended. }
+\documentclass[10pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[scaled=0.94]{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage[a4paper,left=16mm,right=16mm,top=11mm,bottom=11mm]{geometry}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage[hidelinks,unicode,pdftitle={\VAR{name|pdfsafe} - Curriculum Vitae},pdfauthor={\VAR{name|pdfsafe}},pdfsubject={Curriculum Vitae}]{hyperref}
+\IfFileExists{glyphtounicode.tex}{\input{glyphtounicode}\pdfgentounicode=1}{}
+
+\definecolor{accent}{HTML}{7430F7}
+\definecolor{muted}{HTML}{5F6368}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3pt}
+\raggedright
+\linespread{1.0}
+
+\newcommand{\cvsection}[1]{\vspace{5pt}\par\nopagebreak{\large\bfseries\color{accent}#1}\par\nopagebreak\vspace{-4pt}{\color{accent!30}\rule{\linewidth}{0.5pt}}\par\nopagebreak\vspace{1pt}}
+\newcommand{\cvhead}[2]{\par\vspace{3pt}\nopagebreak\textbf{#1}\hfill{\small\color{muted}#2}\par\nopagebreak}
+\newcommand{\cvsub}[1]{{\small\color{muted}#1}\par\nopagebreak}
+\newenvironment{cvlist}{\begin{itemize}\setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}\setlength{\parskip}{0pt}\setlength{\topsep}{2pt}\setlength{\partopsep}{0pt}\setlength{\leftmargin}{1.1em}\setlength{\labelsep}{0.45em}\renewcommand{\labelitemi}{\textcolor{accent}{\textbullet}}}{\end{itemize}}
+
+\begin{document}
+
+\begin{center}
+{\fontsize{24}{28}\selectfont\bfseries \VAR{name|tex}}\\[4pt]
+\BLOCK{if headline}
+{\large\color{accent} \VAR{headline|tex}}\\[5pt]
+\BLOCK{endif}
+{\small\color{muted} \VAR{contact_line}}
+\end{center}
+
+\BLOCK{if cv.summary}
+\cvsection{Professional Summary}
+\VAR{cv.summary|tex}
+\BLOCK{endif}
+
+\BLOCK{if education}
+\cvsection{Education}
+\BLOCK{for e in education}
+\cvhead{\VAR{e.degree|tex}}{\VAR{e.dates|tex}}
+\BLOCK{if e.school}
+\cvsub{\VAR{e.school|tex}}
+\BLOCK{endif}
+\BLOCK{if e.bullets}
+\begin{cvlist}
+\BLOCK{for b in e.bullets}
+\item \VAR{b|tex}
+\BLOCK{endfor}
+\end{cvlist}
+\BLOCK{endif}
+\BLOCK{endfor}
+\BLOCK{endif}
+
+\BLOCK{if experience}
+\cvsection{Experience}
+\BLOCK{for e in experience}
+\cvhead{\VAR{e.role|tex}\BLOCK{if e.org} \textbar\ \VAR{e.org|tex}\BLOCK{endif}}{\VAR{e.dates|tex}}
+\BLOCK{if e.bullets}
+\begin{cvlist}
+\BLOCK{for b in e.bullets}
+\item \VAR{b|tex}
+\BLOCK{endfor}
+\end{cvlist}
+\BLOCK{endif}
+\BLOCK{endfor}
+\BLOCK{endif}
+
+\BLOCK{if cv_projects}
+\cvsection{Projects \& Research}
+\BLOCK{for p in cv_projects}
+\cvhead{\VAR{p.title|tex}}{\VAR{p.dates|tex}}
+\BLOCK{if p.text}
+\VAR{p.text|tex}\par
+\BLOCK{endif}
+\BLOCK{endfor}
+\BLOCK{endif}
+
+\BLOCK{if skill_groups or strengths}
+\cvsection{Skills}
+\BLOCK{for g in skill_groups}
+\textbf{\VAR{g.label|tex}:} \VAR{g['items']|tex}\par
+\BLOCK{endfor}
+\BLOCK{for s in strengths}
+\textbf{\VAR{s.label|tex}:} \VAR{s.text|tex}\par
+\BLOCK{endfor}
+\BLOCK{endif}
+
+\BLOCK{if certifications}
+\cvsection{Certifications}
+\begin{cvlist}
+\BLOCK{for c in certifications}
+\item \VAR{c|tex}
+\BLOCK{endfor}
+\end{cvlist}
+\BLOCK{endif}
+
+\BLOCK{if leadership}
+\cvsection{Leadership \& Engagement}
+\begin{cvlist}
+\BLOCK{for l in leadership}
+\item \VAR{l|tex}
+\BLOCK{endfor}
+\end{cvlist}
+\BLOCK{endif}
+
+\BLOCK{if languages_line}
+\cvsection{Languages}
+\VAR{languages_line}
+\BLOCK{endif}
+
+\BLOCK{if interests}
+\cvsection{Interests}
+\begin{cvlist}
+\BLOCK{for i in interests}
+\item \VAR{i|tex}
+\BLOCK{endfor}
+\end{cvlist}
+\BLOCK{endif}
+
+\BLOCK{if references}
+\cvsection{References}
+\VAR{references|tex}
+\BLOCK{endif}
+
+\end{document}

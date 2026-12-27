@@ -1,7 +1,7 @@
 {
   "site": {
     "title": "Aphiwe Elihle Mthembu | Electrical & Electronic Engineer",
-    "description": "Official website of Aphiwe Elihle Mthembu, an Electrical & Electronic Engineering graduate passionate about intelligent hardware and software systems.",
+    "description": "Official website of Aphiwe Elihle Mthembu, an Electrical & Electronic Engineering Graduate passionate about intelligent hardware and software systems.",
     "blog_url": "https://appelirhsa.blogspot.com/",
     "google_verification": "RCVyWreEvDA3d0P1QGgcmOHqD18-QS79QNmPTSiAj9k"
   },
@@ -12,8 +12,8 @@
     "availability": "Graduate Electrical & Electronic Engineer",
     "headline": "Aphiwe builds intelligent, efficient systems that bridge hardware and software",
     "intro": "I'm an Electrical and Electronic Engineering graduate from the University of Johannesburg. I solve complex technical problems through code, simulation and hands-on building, and I aim to design solutions that are both practical and future-focused.",
-    "photo": "/uploads/images/Untitled-design-3.webp",
-    "cv_url": "/uploads/files/CV_Aphiwe_Mthembu.pdf"
+    "photo": "/uploads/images/hero.webp",
+    "cv_url": "/uploads/files/cv.pdf"
   },
   "stats": [
     {
@@ -25,11 +25,11 @@
       "label": "Mentee pass rate"
     },
     {
-      "value": "4+",
+      "value": "4",
       "label": "Featured engineering projects"
     }
   ],
-  "about": "I'm Aphiwe Mthembu, an Electrical and Electronic Engineering graduate passionate about building intelligent, efficient systems that bridge hardware and software.\n\nI enjoy solving complex technical problems through code, simulation and innovation. My mission is to design solutions that are both practical and future-focused.\n\nBeyond the lab I tutor, write technical content and work in teams, which keeps me close to the people the engineering is for.",
+  "about": "I'm Aphiwe Mthembu, an Electrical and Electronic Engineering student passionate about building intelligent, efficient systems that bridge hardware and software.\n\nI enjoy solving complex technical problems through code, simulation and innovation. My mission is to design solutions that are both practical and future-focused.\n\nBeyond the lab I tutor, write technical content and work in teams, which keeps me close to the people the engineering is for.",
   "skills_intro": "A strong foundation in maths, science and systems thinking sits behind every build. I turn that into working code, simulations and prototypes.",
   "skills": {
     "technical": [
@@ -102,7 +102,7 @@
     {
       "degree": "BEng in Electrical and Electronic Engineering",
       "school": "University of Johannesburg, South Africa",
-      "dates": "2023 – 2026",
+      "dates": "2023 – Present",
       "bullets": [
         "Eskom Bursary recipient (2023–2026)",
         "Accepted at UJ, Wits and UCT with bursary offers",
@@ -115,51 +115,35 @@
       "dates": "Completed 2022",
       "bullets": [
         "Aggregate: Level 7",
-        "Strong performance across STEM subjects",
+        "94% in isiZulu and strong performance across STEM subjects",
         "Taught Agricultural Sciences to fellow matric students, with a 100% pass rate"
       ]
     }
   ],
   "certifications": [
-    "Artificial Intelligence in the 4IR (SLP) – UJ",
-    "African Insights-15 Cred NQF5 – UJ",
-    "Advanced Information Literacy – UJ",
-    "Building Blocks of Information Literacy – UJ"
+    "Artificial Intelligence in the 4IR (SLP) - UJ",
+    "African Insights-15 Cred NQF5 - UJ",
+    "Advanced Information Literacy - UJ",
+    "Building Blocks of Information Literacy - UJ",
+    "Ms Word for the Workplace - UJ",
+    "Ms Excel for the Workplace - UJ",
+    "Presentation for the Workplace - UJ",
+    "Renewable Power-to-X Basic Training",
+    "PtX.Sustainability & EESG Framework Training",
+    "Green Hydrogen & PtX.Certification",
+    "Computer Hardware Basics - Cisco",
+    "Introduction to IoT and Digital Transformation - Cisco",
+    "AI Powered Ads Certification - Google"
   ],
   "projects": [
-    {
-      "id": "thermal-fire-detection",
-      "title": "Early Fire Detection and Monitoring System",
-      "summary": "A thermal-imaging early fire detection and suppression system for server rooms. A Pico 2 W sensing unit streams thermal frames to a cloud-hosted machine-learning classifier that separates fires from merely hot objects.",
-      "content": "## Overview\nServer rooms contain equipment that is hot by design, so a simple temperature threshold either misses small, distant flames or raises false alarms on harmless hot objects. This final-year capstone project at the University of Johannesburg is a thermal early fire detection and suppression system that detects a fire by its behaviour, not by its temperature alone.\n\n## How it works\n- **Sensing unit:** A custom PCB built around a Raspberry Pi Pico 2 W captures 32 × 24 thermal frames and measures ambient temperature with a DS18B20.\n- **Cloud classification:** Each frame is uploaded to a server on AWS (FastAPI), where a random forest classifier sorts the scene into **Normal**, **Warning** (hot, non-fire objects) or **Fire**. The verdict is returned in about 20 ms.\n- **Safe fallback:** If the server does not answer within 3 s, the device falls back to its own 45 °C and 65 °C thresholds. Safety rails that detect a steadily rising temperature or a growing hot area stay active in both modes.\n- **Suppression interlock:** Firmware logic drives suppression only under defined conditions.\n- **Dashboard:** A web dashboard provides live monitoring and a Data Capture page for recording labelled thermal sessions.\n\n## Machine-learning results\nThe classifier uses 14 features calculated over windows of five frames, including hotspot size, sharpness, flicker, rate of rise and movement. It was trained on 60 recorded sessions (about 5 900 frames) of Normal, Warning and Fire scenes, and evaluated by session-based cross-validation so that every result comes from sessions the model had never seen.\n\n| Measure | Result | Target |\n|---|---|---|\n| Accuracy on unseen sessions | 87.0 % | ≥ 89 % |\n| False-positive rate | 3.7 % | ≤ 10 % |\n| Fire sessions that raised an alarm | 13 of 14 | — |\n\nThe classifier never confused a fire with a normal scene. All its errors are between Warning and Fire, mostly from soldering-iron tips, which look like a small flame at this sensor resolution. The accuracy target was narrowly missed, and the dataset is expected to close that gap with corrected labels and more Warning recordings.\n\n## Acknowledgements\nEasyEDA assisted with sourcing the equipment, and AWS provided free credits for hosting.",
-      "url": "https://fyp.appelirhsa.co.za",
-      "repo_url": "https://github.com/appelirhsa/early-fire-detection.git",
-      "thumbnail": "/uploads/images/Gemini_Generated_Image_ed8eyoed8eyoed8e.webp",
-      "contain": false,
-      "tags": [
-        "Embedded Systems",
-        "Machine Learning",
-        "Thermal Imaging",
-        "Fire Detection",
-        "Raspberry Pi Pico",
-        "MicroPython",
-        "FastAPI",
-        "AWS",
-        "PCB Design",
-        "IoT"
-      ],
-      "files": [],
-      "featured": false,
-      "visible": true
-    },
     {
       "id": "securepulse",
       "title": "SecurePulse Health & Safety Bracelet",
       "summary": "A wearable health-and-safety concept with a product website and a live-style monitoring dashboard.",
       "content": "## Overview\n\nSecurePulse is a wearable bracelet concept that monitors health and raises real-time safety alerts, supported by a product website and a monitoring dashboard.\n\n## Features designed\n\n- **Health monitoring:** heart rate, temperature and activity levels\n- **Emergency SOS:** alerts emergency contacts with the wearer's location\n- **Real-time tracking:** GPS location with geofenced safety zones\n- **Tamper alert:** notification if the bracelet is forcibly removed or damaged\n\n## Built with\n\nHTML, CSS and JavaScript for the product site and dashboard.",
       "url": "/secure_pulse.html",
-      "repo_url": "https://github.com/appelirhsa/securepulse.git",
-      "thumbnail": "/uploads/images/Gemini_Generated_Image_vrz1cmvrz1cmvrz1.webp",
+      "repo_url": "",
+      "thumbnail": "/uploads/images/safepulse.webp",
       "contain": false,
       "tags": [
         "Wearable",
@@ -177,8 +161,8 @@
       "content": "## Overview\n\nLed research on the technical and environmental causes of water shortages in Johannesburg.\n\n## Approach\n\n- Mapped how electricity outages and infrastructure strain feed into water supply failures\n- Analysed power failures and climate patterns\n- Produced actionable recommendations and presented the findings to university stakeholders\n\n## Skills used\n\nResearch, systems thinking, data analysis and technical writing.",
       "url": "",
       "repo_url": "",
-      "thumbnail": "/uploads/images/Gemini_Generated_Image_vrz1cmvrz1cmvrz1-1.webp",
-      "contain": false,
+      "thumbnail": "/uploads/images/water-level-sensor.webp",
+      "contain": true,
       "tags": [
         "Research",
         "Systems thinking",
@@ -195,8 +179,8 @@
       "content": "## Overview\n\nAnalysed experimental gravity data from Jupiter with a custom-built C++ program.\n\n## What it does\n\n- Computes mean, median, mode, minimum, maximum and histograms\n- Uses OpenMP to process the data in parallel\n\n## Skills used\n\nC++, OpenMP, data visualisation and numerical methods.",
       "url": "",
       "repo_url": "",
-      "thumbnail": "/uploads/images/Gemini_Generated_Image_vrz1cmvrz1cmvrz1-2-2.webp",
-      "contain": false,
+      "thumbnail": "/uploads/images/gravity-data.webp",
+      "contain": true,
       "tags": [
         "C++",
         "OpenMP",
@@ -213,7 +197,7 @@
       "content": "## Overview\n\nA site that explains blockchain fundamentals with real-time data, crypto statistics, educational articles and interactive components.\n\n**Status:** in progress.\n\n## Skills used\n\nHTML, CSS, JavaScript, React and API integration.",
       "url": "",
       "repo_url": "",
-      "thumbnail": "/uploads/images/Gemini_Generated_Image_vrz1cmvrz1cmvrz1-3-2.webp",
+      "thumbnail": "/uploads/images/blockchain-nodes.webp",
       "contain": false,
       "tags": [
         "React",
@@ -227,7 +211,7 @@
   ],
   "contact": {
     "cta_heading": "Let's build something together",
-    "email": "aphiwe.net@gmail.com",
+    "email": "aphiwem@appelirhsa.co.za",
     "phone": "+27 61 914 5456",
     "whatsapp": "https://wa.me/27619145456",
     "location": "Johannesburg, South Africa",
@@ -236,5 +220,99 @@
     "instagram": "https://instagram.com/appelirhsa",
     "facebook": "https://facebook.com/appelirhsa",
     "form_action": "https://formspree.io/f/xjkoykrl"
+  },
+  "cv": {
+    "headline": "Electrical & Electronic Engineering Student",
+    "show_phone": true,
+    "summary": "Innovative and driven Electrical and Electronic Engineering student with a strong foundation in maths, science, coding and systems thinking. Awarded the Eskom Bursary and experienced in hands-on engineering projects, statistical programming and blockchain-based development. Adept in C, C++ and web technologies, with a growing portfolio of work in simulation, analytics and embedded systems. Strong communicator with experience in public speaking, teaching and leadership.",
+    "projects": [
+      {
+        "title": "Diagnosing Water Shortages in Johannesburg",
+        "dates": "",
+        "text": "Mapped interdependencies between electricity outages and water crises. Presented analytical findings to university stakeholders."
+      },
+      {
+        "title": "UJ Bus Delay Optimisation",
+        "dates": "",
+        "text": "Recorded transport inefficiencies and proposed data-driven route improvements using basic algorithms."
+      },
+      {
+        "title": "Jupiter Gravity Data Analysis (C++)",
+        "dates": "",
+        "text": "Built a parallelised program using OpenMP to compute mean, median, mode, minimum, maximum and histograms."
+      },
+      {
+        "title": "Custom CPU Simulator (C)",
+        "dates": "",
+        "text": "Designed a CPU simulator with registers, memory and an instruction set, emulating fetch-decode-execute cycles."
+      },
+      {
+        "title": "Synchronous Generators Report",
+        "dates": "",
+        "text": "Analysed phasor diagrams, voltage regulation and machine operating modes in a structured engineering report."
+      },
+      {
+        "title": "Autism Sensory Tent: LED Strip Programming",
+        "dates": "March 2025",
+        "text": "Group project, University of Johannesburg. Designed and programmed an RGB LED strip to create a calming, responsive lighting system for learners with autism and sensory processing challenges, using basic microcontroller logic to switch lighting modes. Worked with education specialists and a therapist to align the technical solution with behavioural feedback and ergonomic principles."
+      },
+      {
+        "title": "Industry interviews and reflective report",
+        "dates": "",
+        "text": "Interviewed a civil engineer at the Department of Transport and a maintenance trainee in the petroleum industry on project workflows, ethical practice and teamwork. Wrote a 60-page reflective report comparing engineering cultures, tools, roles and ethics in the public and private sectors."
+      }
+    ],
+    "skill_groups": [
+      {
+        "label": "Languages and software",
+        "items": "C, C++, MATLAB/Octave, JavaScript, HTML, CSS, MS Excel, MS Word, MS PowerPoint, MS Teams"
+      },
+      {
+        "label": "Tools",
+        "items": "Git, MPLAB, LTspice, TradingView API"
+      },
+      {
+        "label": "Specialities",
+        "items": "Electric circuit simulation, data visualisation, blockchain web development, circuit building, report writing"
+      }
+    ],
+    "strengths": [
+      {
+        "label": "Analytical thinking",
+        "text": "identifying patterns, causes and solutions through observation and structured reasoning."
+      },
+      {
+        "label": "Communication",
+        "text": "strong verbal and written expression, from technical reports to public speaking and peer education."
+      },
+      {
+        "label": "Team collaboration",
+        "text": "effective in group environments, balancing responsibilities, listening actively and contributing ideas."
+      },
+      {
+        "label": "Leadership",
+        "text": "guiding peers, managing projects and motivating others, for example through tutoring and public talks."
+      },
+      {
+        "label": "Adaptability",
+        "text": "quick to learn new tools, tackle unfamiliar problems and navigate changing academic or technical environments."
+      }
+    ],
+    "leadership": [
+      "Agricultural Science peer tutor (matric): 100% pass rate among peers",
+      "Motivational speaker: addressed matric learners on exam strategies, engineering careers and bursary applications",
+      "Project lead: facilitated group Zoom sessions, managed deadlines and compiled collaborative reports",
+      "Bible study facilitator: conducted sessions virtually and in person"
+    ],
+    "languages": [
+      "**isiZulu:** native (94% in matric)",
+      "**English:** fluent, C2 (academic and professional)"
+    ],
+    "interests": [
+      "Cryptocurrency and forex trading",
+      "Data visualisation and algorithmic thinking",
+      "Peer education and youth outreach"
+    ],
+    "references": "Available on request."
   }
 }

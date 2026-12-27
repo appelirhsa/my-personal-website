@@ -25,6 +25,7 @@
   main{max-width:900px;margin:1.2rem auto;padding:0 1rem 4rem}
   .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:1rem;margin-bottom:1rem}
   .card h2,.card h3{margin:.1rem 0 .8rem}
+  .hint{color:#6c7179;font-size:.9rem;margin:0 0 .8rem}
   .bar{display:flex;justify-content:space-between;align-items:center;gap:.5rem;margin-bottom:.7rem}
   .bar span{display:flex;gap:.4rem}
   .bar button{padding:.25rem .6rem}
@@ -72,7 +73,7 @@
   <header>
     <nav id="tabs"></nav>
     <div class="right">
-      <span id="state"></span>
+      <a href="/admin/store" style="color:inherit;margin-right:.5rem">Store →</a><span id="state"></span>
       <button id="save" disabled>Save &amp; publish</button>
       <button id="logout" class="ghost">Sign out</button>
     </div>
@@ -97,7 +98,7 @@ const btn = (label, fn, cls = '') => h('button', { type: 'button', class: cls, o
 
 let site = null, tab = 'metrics', unsaved = false;
 const TABS = [['metrics', 'Metrics'], ['profile', 'Profile'], ['experience', 'Experience'], ['education', 'Education'],
-              ['skills', 'Skills'], ['projects', 'Projects'], ['media', 'Media']];
+              ['skills', 'Skills'], ['projects', 'Projects'], ['cv', 'CV (PDF)'], ['media', 'Media']];
 
 function toast(msg, bad) {
   const t = $('#toast'); t.textContent = msg; t.className = bad ? 'bad show' : 'show';
@@ -118,6 +119,7 @@ function dirty() { unsaved = true; $('#state').textContent = 'Unsaved changes'; 
 function normalise(s) {
   s.site ??= {}; s.hero ??= {}; s.about ??= ''; s.stats ??= []; s.experience ??= []; s.education ??= [];
   s.certifications ??= []; s.projects ??= []; s.contact ??= {};
+  s.cv ??= {}; for (const k of ['projects', 'skill_groups', 'strengths', 'leadership', 'languages', 'interests']) s.cv[k] ??= [];
   s.skills ??= {}; for (const k of ['technical', 'academic', 'soft']) s.skills[k] ??= [];
   return s;
 }
@@ -311,7 +313,50 @@ async function vMedia(p) {
   p.append(h('div', { class: 'card' }, h('h3', {}, 'Library'), list.length ? grid : h('p', { class: 'muted' }, 'Nothing uploaded yet.')));
 }
 
-const VIEWS = { metrics: vMetrics, profile: vProfile, experience: vExperience, education: vEducation, skills: vSkills, projects: vProjects, media: vMedia };
+async function saveSite() {
+  $('#save').disabled = true; toast('Publishing…');
+  try {
+    await api('/api/admin/site', { method: 'PUT', body: JSON.stringify(site) });
+    unsaved = false; $('#state').textContent = 'Published'; toast('Published to the site and GitHub');
+  } catch (e) { toast(e.message, true); $('#save').disabled = false; throw e; }
+}
+function vCv(p) {
+  p.append(h('div', { class: 'card' }, h('h3', {}, 'Your CV (LaTeX PDF)'),
+    h('p', { class: 'hint' }, 'Education, experience and certifications come from their own tabs. Edit the CV-only sections here, then press Save and rebuild. The Download CV button on the site always serves the last built PDF.'),
+    h('div', { class: 'bar' },
+      btn('Save and rebuild CV', async e => {
+        const b = e.target; b.disabled = true; b.textContent = 'Building…';
+        try {
+          await saveSite();
+          const r = await api('/api/admin/cv/build', { method: 'POST' });
+          toast('CV rebuilt (' + Math.round(r.bytes / 1024) + ' KB)');
+          window.open('/uploads/files/cv.pdf?v=' + Date.now(), '_blank', 'noopener');
+        } catch (err) { toast(err.message, true); }
+        b.disabled = false; b.textContent = 'Save and rebuild CV';
+      }),
+      h('a', { href: '/uploads/files/cv.pdf', target: '_blank', rel: 'noopener' }, 'Open current PDF'),
+      h('a', { href: '/api/admin/cv/source', target: '_blank', rel: 'noopener' }, 'View LaTeX source'))));
+  p.append(card('Heading and summary',
+    field('Line under your name', ['cv', 'headline']),
+    check('Show phone number on the CV', ['cv', 'show_phone']),
+    field('Professional summary', ['cv', 'summary'], { rows: 5 })));
+  p.append(h('h3', {}, 'Projects and research'));
+  p.append(listEditor(['cv', 'projects'], () => ({ title: '', dates: '', text: '' }), (x, i) => x.title || 'Project ' + (i + 1),
+    path => h('div', { class: 'grid' }, field('Title', [...path, 'title']), field('Date (optional)', [...path, 'dates']),
+      field('Description', [...path, 'text'], { rows: 3 })), 'Add project'));
+  p.append(h('h3', {}, 'Skill lines'));
+  p.append(listEditor(['cv', 'skill_groups'], () => ({ label: '', items: '' }), (x, i) => x.label || 'Line ' + (i + 1),
+    path => h('div', { class: 'grid' }, field('Label', [...path, 'label']), field('Items', [...path, 'items'], { rows: 2 })), 'Add skill line'));
+  p.append(listEditor(['cv', 'strengths'], () => ({ label: '', text: '' }), (x, i) => x.label || 'Strength ' + (i + 1),
+    path => h('div', { class: 'grid' }, field('Label', [...path, 'label']), field('Text', [...path, 'text'], { rows: 2 })), 'Add strength'));
+  p.append(card('Other sections',
+    field('Leadership and engagement (one per line)', ['cv', 'leadership'], { rows: 5, as: 'lines' }),
+    field('Languages (one per line, **bold** allowed)', ['cv', 'languages'], { rows: 3, as: 'lines' }),
+    field('Interests (one per line)', ['cv', 'interests'], { rows: 4, as: 'lines' }),
+    field('References', ['cv', 'references'], { rows: 2 })));
+}
+
+const VIEWS = { metrics: vMetrics, profile: vProfile, experience: vExperience, education: vEducation, skills: vSkills, projects: vProjects, cv: vCv, media: vMedia };
 async function view() {
   const p = $('#panel'); p.replaceChildren();
   try { await VIEWS[tab](p); } catch (e) { toast(e.message, true); }
@@ -338,13 +383,7 @@ $('#loginForm').addEventListener('submit', async e => {
   catch (err) { $('#loginErr').textContent = err.message; }
 });
 $('#logout').onclick = async () => { try { await api('/api/admin/logout', { method: 'POST' }); } catch {} showLogin(); };
-$('#save').onclick = async () => {
-  try {
-    $('#save').disabled = true; toast('Publishing…');
-    await api('/api/admin/site', { method: 'PUT', body: JSON.stringify(site) });
-    unsaved = false; $('#state').textContent = 'Published'; toast('Published to the site and GitHub');
-  } catch (e) { toast(e.message, true); $('#save').disabled = false; }
-};
+$('#save').onclick = () => saveSite().catch(() => {});
 addEventListener('beforeunload', e => { if (unsaved) { e.preventDefault(); e.returnValue = ''; } });
 boot();
 </script>

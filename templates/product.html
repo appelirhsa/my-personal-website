@@ -1,0 +1,46 @@
+{% extends "store_base.html" %}
+{% from "_store_macros.html" import pcard, ico %}
+{% block main %}
+{% if not browsing %}
+<section class="hero">
+  <div class="wrap hero-in">
+    <div class="hero-text">
+      <p class="eyebrow">{{ store.store_name }}</p>
+      <h1>{{ store.banner_title or store.tagline }}</h1>
+      <p>{{ store.banner_text }}</p>
+      <div class="hero-cta"><a class="btn amber" href="#products">Shop now</a>{% if deals %}<a class="btn ghost" href="/shop?sort=price_asc">See deals</a>{% endif %}</div>
+    </div>
+    {% if (store.banner_image | safe_url) %}<div class="hero-img"><img src="{{ store.banner_image | safe_url }}" alt=""></div>{% endif %}
+  </div>
+</section>
+<section class="wrap trust" aria-label="Why shop here">
+  <div><i class="tico">{{ ico("truck") }}</i><b>Delivery</b><span>{% if store.free_shipping_over_cents %}Free over {{ store.free_shipping_over_cents | rand }}{% else %}Courier or collection{% endif %}</span></div>
+  <div><i class="tico">{{ ico("lock") }}</i><b>Secure payment</b><span>Cards &amp; instant EFT via PayFast</span></div>
+  <div><i class="tico">{{ ico("return") }}</i><b>Easy returns</b><span>{{ store.return_days }}-day cooling-off</span></div>
+  <div><i class="tico">{{ ico("bolt") }}</i><b>Instant downloads</b><span>For digital products</span></div>
+</section>
+{% if cats %}
+<section class="wrap block tight"><h2 class="sec">Shop by category</h2>
+  <div class="cat-tiles">{% for c in cats %}<a href="/shop?category={{ c | urlencode }}"><span>{{ c }}</span></a>{% endfor %}</div></section>
+{% endif %}
+{% if featured and products | length > 8 %}<section class="wrap block tight"><h2 class="sec">Featured</h2><div class="pgrid">{% for p in featured %}{{ pcard(p) }}{% endfor %}</div></section>{% endif %}
+{% if deals and products | length > 8 %}<section class="wrap block tight"><h2 class="sec">Deals</h2><div class="pgrid">{% for p in deals %}{{ pcard(p) }}{% endfor %}</div></section>{% endif %}
+{% endif %}
+
+<section class="wrap block tight" id="products">
+  <div class="listing-top">
+    <h2 class="sec">{% if q %}Results for “{{ q }}”{% elif category %}{{ category }}{% elif browsing %}All products{% else %}New arrivals{% endif %}</h2>
+    <form method="get" class="sort">
+      {% if q %}<input type="hidden" name="q" value="{{ q }}">{% endif %}{% if category %}<input type="hidden" name="category" value="{{ category }}">{% endif %}
+      <label>Sort <select name="sort" onchange="this.form.submit()">
+        {% for k, l in [('', 'Featured'), ('new', 'Newest'), ('price_asc', 'Price: low to high'), ('price_desc', 'Price: high to low')] %}<option value="{{ k }}" {{ 'selected' if sort == k else '' }}>{{ l }}</option>{% endfor %}
+      </select></label>
+      <noscript><button class="btn soft small">Apply</button></noscript>
+    </form>
+  </div>
+  {% set list = products if browsing else newest %}
+  {% if list %}<div class="pgrid">{% for p in list %}{{ pcard(p) }}{% endfor %}</div>
+  {% else %}<div class="empty"><p>No matching products{% if q %} for “{{ q }}”{% endif %}.</p><a class="btn dark" href="/shop">Browse everything</a></div>{% endif %}
+  {% if not browsing and products | length > (newest | length) %}<p style="text-align:center;margin-top:28px"><a class="btn soft" href="/shop?sort=new">View all products</a></p>{% endif %}
+</section>
+{% endblock %}

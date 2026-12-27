@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+{%- set title = page_title or store.store_name %}
+{%- set desc = page_desc or store.intro %}
+<title>{{ title }}</title>
+<meta name="description" content="{{ desc }}">
+<link rel="canonical" href="{{ site_url }}{{ canonical or request.url.path }}">
+{% if s.site.google_verification %}<meta name="google-site-verification" content="{{ s.site.google_verification }}">{% endif %}
+<meta property="og:type" content="{{ og_type or 'website' }}">
+<meta property="og:title" content="{{ title }}">
+<meta property="og:description" content="{{ desc }}">
+<meta property="og:url" content="{{ site_url }}{{ canonical or request.url.path }}">
+<meta property="og:site_name" content="{{ store.store_name }}">
+{% set ogi = (og_image or store.banner_image) | safe_url %}{% if ogi %}<meta property="og:image" content="{{ site_url if ogi.startswith('/') else '' }}{{ ogi }}">{% endif %}
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="/images/store-icon.svg">
+<link rel="preload" href="/assets/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/fonts/fonts.css?v=1">
+<link rel="stylesheet" href="/assets/store.css?v=1">
+{% block head %}{% endblock %}
+</head>
+{% from "_store_macros.html" import ico %}
+<body class="shop">
+{% if store.announcement %}<div class="announce">{{ store.announcement }}</div>{% endif %}
+<header class="shop-head">
+  <div class="wrap bar">
+    <button class="menu-btn" id="menu-btn" aria-label="Menu" aria-expanded="false" aria-controls="cat-nav">{{ ico("menu") }}</button>
+    <a class="logo" href="/shop" aria-label="{{ store.store_name }} home"><img src="/images/store-icon.svg" alt="" width="34" height="34"><span>{{ store.store_name }}</span></a>
+    <form class="search" action="/shop" method="get" role="search">
+      <input type="search" name="q" value="{{ q or '' }}" placeholder="Search products and services" aria-label="Search" maxlength="80">
+      <button type="submit" aria-label="Search">Search</button>
+    </form>
+    <nav class="acts" aria-label="Account">
+      {% if me %}<a href="/account" class="act">{{ ico("user") }}<span class="lbl">{{ me.name.split(' ')[0] }}</span></a>
+      {% else %}<a href="/account/login" class="act">{{ ico("user") }}<span class="lbl">Log in</span></a>{% endif %}
+      <a href="/cart" class="act cart">{{ ico("cart") }}<span class="lbl">Cart</span> <b data-cart-count hidden></b></a>
+    </nav>
+  </div>
+  <nav class="cats" id="cat-nav" aria-label="Categories">
+    <div class="wrap">
+      <a href="/shop" class="{{ 'on' if request.url.path == '/shop' and not category and not request.query_params.get('sort') else '' }}">All products</a>
+      {% for c in cats %}<a href="/shop?category={{ c | urlencode }}" class="{{ 'on' if c == category else '' }}">{{ c }}</a>{% endfor %}
+      <a href="/shop?sort=price_asc" class="hot">Deals</a>
+      <span class="sp"></span>
+      <a href="/" class="ext">Portfolio {{ ico("out", "sm") }}</a>
+    </div>
+  </nav>
+</header>
+
+<main id="main">{% block main %}{% endblock %}</main>
+
+<footer class="shop-foot">
+  <div class="wrap cols">
+    <div>
+      <a class="logo light" href="/shop"><img src="/images/store-icon.svg" alt="" width="30" height="30"><span>{{ store.store_name }}</span></a>
+      <p>{{ store.tagline or store.intro }}</p>
+      <p class="secure">{{ ico("lock", "sm") }} Secure checkout. Card payments are handled by PayFast, and your card details never reach this website.</p>
+    </div>
+    <div><h4>Shop</h4>
+      <a href="/shop">All products</a>
+      {% for c in cats[:5] %}<a href="/shop?category={{ c | urlencode }}">{{ c }}</a>{% endfor %}
+    </div>
+    <div><h4>Customer care</h4>
+      <a href="/shipping-returns">Shipping &amp; returns</a>
+      <a href="/terms-of-sale">Terms of sale</a>
+      <a href="/contact">Contact us</a>
+      {% if store.seller_email %}<a href="mailto:{{ store.seller_email }}">{{ store.seller_email }}</a>{% endif %}
+    </div>
+    <div><h4>Your account</h4>
+      {% if me %}<a href="/account">My orders</a>{% else %}<a href="/account/login">Log in</a><a href="/account/signup">Create account</a>{% endif %}
+      <a href="/privacy">Privacy policy</a>
+      <a href="/terms">Terms of use</a>
+    </div>
+  </div>
+  <div class="wrap legal">
+    <span>© {{ year }} {{ store.store_name }}{% if store.seller_name %} · sold by {{ store.seller_name }}{% endif %}. Prices in ZAR, no VAT charged.</span>
+    <a href="/">Built by {{ s.hero.short_name }} {{ ico("out", "sm") }}</a>
+  </div>
+</footer>
+<script src="/assets/store.js?v=2" defer></script>
+</body>
+</html>

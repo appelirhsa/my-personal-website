@@ -27,9 +27,13 @@ from fastapi.exception_handlers import http_exception_handler
 from fastapi.responses import FileResponse, JSONResponse, Response as RawResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
+from starlette.concurrency import run_in_threadpool
 from markdown_it import MarkdownIt
 from markupsafe import Markup
 import nh3
+
+import cvbuild
+import store as store_mod
 from pydantic import BaseModel, Field
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
@@ -64,8 +68,8 @@ MAX_UPLOAD = 20 * 1024 * 1024  # 20 MB; SVG and HTML are refused on purpose (scr
 # 'unsafe-inline' is needed by the admin page and the legacy SecurePulse demo pages.
 CSP = ("default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; "
        "script-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self' https://formspree.io; "
-       "form-action 'self' https://formspree.io; frame-ancestors 'none'; base-uri 'self'; object-src 'none'")
-LEGAL_UPDATED = "21 November 2026"  # change when privacy.html or terms.html text changes
+       "form-action 'self' https://formspree.io https://www.payfast.co.za https://sandbox.payfast.co.za; frame-ancestors 'none'; base-uri 'self'; object-src 'none'")
+LEGAL_UPDATED = "26 December 2026"  # change when privacy.html or terms.html text changes
 
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 
@@ -234,6 +238,34 @@ async def put_site(request: Request):
         raise HTTPException(413, "Site data is too large")
     await save_file(CONTENT, raw, "cms: update site content")
     return {"ok": True}
+
+
+# ---------------------------------------------------------------- CV (LaTeX)
+CV_PDF = UPLOADS / "files" / "cv.pdf"
+
+
+@app.post("/api/admin/cv/build", dependencies=[Depends(require_admin)])
+async def build_cv():
+    """Compile the saved CV content to a PDF and publish it at /uploads/files/cv.pdf."""
+    if not cvbuild.latex_available():
+        raise HTTPException(503, "LaTeX is not installed on the server (sudo apt install texlive-latex-recommended texlive-fonts-recommended)")
+    site = json.loads(CONTENT.read_text(encoding="utf-8"))
+    try:
+        source = cvbuild.render_tex(site, SITE_URL)
+        pdf = await run_in_threadpool(cvbuild.compile_pdf, source)
+    except cvbuild.CvError as e:
+        raise HTTPException(e.status, str(e))
+    await save_file(CV_PDF, pdf, "cms: rebuild CV")
+    if site["hero"].get("cv_url") != "/uploads/files/cv.pdf":
+        site["hero"]["cv_url"] = "/uploads/files/cv.pdf"
+        await save_file(CONTENT, json.dumps(site, indent=2, ensure_ascii=False).encode("utf-8"), "cms: point CV button at built CV")
+    return {"ok": True, "url": "/uploads/files/cv.pdf", "bytes": len(pdf)}
+
+
+@app.get("/api/admin/cv/source", dependencies=[Depends(require_admin)])
+def cv_source():
+    site = json.loads(CONTENT.read_text(encoding="utf-8"))
+    return RawResponse(cvbuild.render_tex(site, SITE_URL), media_type="text/plain; charset=utf-8")
 
 
 # ---------------------------------------------------------------- uploads
@@ -496,6 +528,8 @@ def sitemap():
     s = load_site()
     lastmod = datetime.fromtimestamp(CONTENT.stat().st_mtime, timezone.utc).date().isoformat()
     paths = ["/", "/works", "/about", "/contact", "/privacy", "/terms"] + [f"/works/{quote(p['id'])}" for p in visible_projects(s)]
+    if STORE.settings()["enabled"]:
+        paths += ["/shop", "/terms-of-sale", "/shipping-returns"] + [f"/shop/{quote(p['id'])}" for p in STORE.active_products()]
     body = "".join(f"<url><loc>{xml_escape(SITE_URL + u)}</loc><lastmod>{lastmod}</lastmod></url>" for u in paths)
     return RawResponse('<?xml version="1.0" encoding="UTF-8"?>'
                        f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{body}</urlset>',
@@ -513,6 +547,15 @@ async def not_found(request: Request, exc: StarletteHTTPException):
 def admin_page():
     return FileResponse(ROOT / "admin" / "index.html")
 
+
+@app.get("/admin/store")
+def admin_store_page():
+    return FileResponse(ROOT / "admin" / "store.html")
+
+
+STORE = store_mod.register(app, require_admin=require_admin, save_file=save_file, render=render, root=ROOT, data_dir=DATA,
+                           site_url=SITE_URL, client_ip=client_ip, templates=TEMPLATES,
+                           contact_email=lambda: (load_site().get("contact") or {}).get("email", ""))
 
 app.mount("/uploads", StaticFiles(directory=UPLOADS), name="uploads")
 app.mount("/", StaticFiles(directory=PUBLIC), name="public")  # assets, legacy SecurePulse pages, robots.txt

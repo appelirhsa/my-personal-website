@@ -1,0 +1,59 @@
+{% extends "store_base.html" %}
+{% from "_store_macros.html" import ico %}
+{% block head %}
+<script type="application/ld+json">{{ {"@context": "https://schema.org", "@type": "Product", "name": p.title, "description": p.summary or p.title,
+ "image": p.images, "sku": p.sku or p.id,
+ "offers": ({"@type": "Offer", "priceCurrency": "ZAR", "price": "%.2f" % (p.price_cents / 100), "availability": ("https://schema.org/OutOfStock" if (p.kind == 'physical' and p.stock is not none and p.stock == 0) else "https://schema.org/InStock")} if p.price_cents is not none else none)} | tojson }}</script>
+{% endblock %}
+{% block main %}
+{% set sold_out = p.kind == 'physical' and p.stock is not none and p.stock == 0 %}
+<section class="wrap case product">
+  <a class="back" href="/shop">{{ ico("back", "sm") }} Back to {{ store.store_name }}{% if p.category %} · <span class="muted">{{ p.category }}</span>{% endif %}</a>
+  <div class="prod-grid">
+    <div class="gallery">
+      <div class="case-media main" id="gal-main">{% if p.images and (p.images[0] | safe_url) %}<img src="{{ p.images[0] | safe_url }}" alt="{{ p.title }}">{% endif %}</div>
+      {% if p.images | length > 1 %}<div class="thumbs">{% for im in p.images %}{% if im | safe_url %}<button type="button" data-img="{{ im | safe_url }}" aria-label="Show image {{ loop.index }}"><img src="{{ im | safe_url }}" alt="" loading="lazy"></button>{% endif %}{% endfor %}</div>{% endif %}
+    </div>
+    <div class="buy">
+      <div class="tags"><span>{{ p.kind_label }}</span>{% if p.category %}<span>{{ p.category }}</span>{% endif %}</div>
+      <h1>{{ p.title }}</h1>
+      {% if p.summary %}<p class="lead">{{ p.summary }}</p>{% endif %}
+      <p class="price big">
+        {% if p.kind == 'service_quote' %}{% if p.price_cents %}From {{ p.price_cents | rand }}{% else %}Quote on request{% endif %}
+        {% else %}{{ p.price_cents | rand }}{% if p.compare_at_cents %} <s>{{ p.compare_at_cents | rand }}</s>{% endif %}{% endif %}
+      </p>
+      <p class="muted small-print">Prices in South African rand (ZAR). {% if store.seller_name %}Sold by {{ store.seller_name }}.{% endif %} No VAT is charged.</p>
+      {% if p.duration %}<p class="muted">Duration: {{ p.duration }}</p>{% endif %}
+
+      {% if p.kind == 'service_quote' %}
+        <form id="enquiry-form" class="stack" data-product="{{ p.id }}">
+          <h3>Request a quote</h3>
+          <label>Your name<input name="name" required maxlength="100" autocomplete="name"></label>
+          <label>Email<input name="email" type="email" required maxlength="254" autocomplete="email"></label>
+          <label>Phone (optional)<input name="phone" maxlength="30" autocomplete="tel"></label>
+          <label>What do you need?<textarea name="message" rows="5" required minlength="5" maxlength="3000"></textarea></label>
+          <label class="check"><input type="checkbox" name="consent" required> I agree that my details are used to reply to this enquiry, as described in the <a href="/privacy"><u>Privacy Policy</u></a>.</label>
+          <div class="hp" aria-hidden="true"><input name="website" tabindex="-1" autocomplete="off"></div>
+          <button class="btn dark" type="submit">Send enquiry</button>
+          <p id="enquiry-status" role="status"></p>
+        </form>
+      {% elif sold_out %}
+        <button class="btn soft" disabled>Sold out</button>
+      {% else %}
+        <div class="buy-row">
+          {% if p.kind == 'physical' %}
+          <label class="qty">Qty <select id="qty">{% for n in range(1, ([p.stock, 10] | min if p.stock is not none else 10) + 1) %}<option>{{ n }}</option>{% endfor %}</select></label>
+          {% endif %}
+          <button class="btn dark" data-add="{{ p.id }}" data-kind="{{ p.kind }}" type="button">{{ 'Book now' if p.kind == 'service_fixed' else 'Add to cart' }}</button>
+          <a class="btn soft" id="view-cart" href="/cart" hidden>View cart</a>
+        </div>
+        {% if p.kind == 'physical' and p.stock is not none and p.stock <= 5 %}<p class="muted">Only {{ p.stock }} left.</p>{% endif %}
+        {% if p.kind == 'digital' %}<p class="muted">Instant download after payment. Digital items can't be returned once downloaded (see <a href="/shipping-returns"><u>returns</u></a>).</p>{% endif %}
+        {% if p.kind == 'service_fixed' %}<p class="muted">You choose a preferred date at checkout. I confirm the time with you by email.</p>{% endif %}
+      {% endif %}
+    </div>
+  </div>
+  {% if p.description %}<div class="prose" style="margin-top:56px">{{ p.description | md }}</div>{% endif %}
+  <p class="muted small-print" style="margin-top:40px"><a href="/terms-of-sale"><u>Terms of Sale</u></a> · <a href="/shipping-returns"><u>Shipping, delivery and returns</u></a></p>
+</section>
+{% endblock %}

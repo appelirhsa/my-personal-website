@@ -1,0 +1,17 @@
+{% extends "store_base.html" %}
+{% block head %}<meta name="robots" content="noindex,nofollow">{% endblock %}
+{% block main %}
+<section class="wrap auth">
+  <div class="auth-card">
+    <h1>Choose a new password</h1>
+    {% if token %}
+    <form class="stack" data-auth="/api/shop/reset" data-next="/account">
+      <input type="hidden" name="token" value="{{ token }}">
+      <label>New password<input type="password" name="password" required minlength="10" maxlength="200" autocomplete="new-password"><span class="hint">At least 10 characters.</span></label>
+      <button class="btn dark full" type="submit">Save password and log in</button>
+      <p class="form-msg bad" role="alert"></p>
+    </form>
+    {% else %}<p class="bad">This reset link is incomplete. <a href="/account/forgot"><u>Request a new one</u></a>.</p>{% endif %}
+  </div>
+</section>
+{% endblock %}

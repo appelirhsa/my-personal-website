@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Store admin</title>
+<link rel="stylesheet" href="/assets/fonts/fonts.css">
+<style>
+  :root{--bg:#f1f1f1;--card:#fff;--ink:#202223;--mute:#6d7175;--line:#e1e3e5;--accent:#7430f7;--ok:#0a7a32;--okbg:#cdfee1;--warn:#8a5a00;--warnbg:#ffea8a;--bad:#a8281c;--badbg:#fed3d1;--grey:#e4e5e7}
+  *{box-sizing:border-box}
+  body{margin:0;font:14px/1.45 "Geist",system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+  a{color:var(--accent);text-decoration:none}
+  .app{display:grid;grid-template-columns:230px 1fr;min-height:100vh}
+  aside{background:#ebebeb;border-right:1px solid var(--line);padding:16px 10px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:2px}
+  aside h1{font-size:15px;margin:2px 10px 14px}
+  aside a.nav{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-radius:8px;color:var(--ink);font-weight:500}
+  aside a.nav:hover{background:#dedede}
+  aside a.nav.on{background:#fff;box-shadow:0 1px 0 rgba(0,0,0,.08)}
+  aside .pill{background:var(--accent);color:#fff;border-radius:99px;font-size:11px;padding:1px 7px}
+  aside .sp{flex:1}
+  aside .small{font-size:13px;color:var(--mute);padding:6px 10px;display:block}
+  main{padding:22px 28px 60px;max-width:1100px;width:100%}
+  .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;gap:12px;flex-wrap:wrap}
+  h2{font-size:20px;margin:0}
+  h3{font-size:14px;margin:0 0 10px}
+  .card{background:var(--card);border-radius:12px;box-shadow:0 1px 0 rgba(26,26,26,.07),0 0 0 1px rgba(0,0,0,.04);padding:16px;margin-bottom:14px}
+  .card.flush{padding:0;overflow:auto}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .two{display:grid;grid-template-columns:2fr 1fr;gap:14px;align-items:start}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
+  .stat{background:var(--card);border-radius:12px;padding:14px 16px;box-shadow:0 0 0 1px rgba(0,0,0,.05)}
+  .stat small{color:var(--mute);display:block}.stat b{font-size:22px;letter-spacing:-.02em}
+  table{width:100%;border-collapse:collapse}
+  th{text-align:left;font-weight:500;color:var(--mute);font-size:12px;padding:10px 14px;border-bottom:1px solid var(--line);background:#fafafa;white-space:nowrap}
+  td{padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:middle}
+  tr.click{cursor:pointer}tr.click:hover td{background:#fafafa}
+  td.num,th.num{text-align:right}
+  .badge{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:500;background:var(--grey)}
+  .badge.ok{background:var(--okbg);color:var(--ok)}.badge.warn{background:var(--warnbg);color:var(--warn)}.badge.bad{background:var(--badbg);color:var(--bad)}
+  button,.btn{font:inherit;font-weight:500;padding:7px 14px;border-radius:8px;border:1px solid #c9cccf;background:#fff;cursor:pointer;color:var(--ink);display:inline-block}
+  button:hover{background:#f6f6f7}
+  button.primary,.btn.primary{background:#1a1a1a;color:#fff;border-color:#1a1a1a}button.primary:hover{background:#333}
+  button.danger{color:var(--bad);border-color:#e0b3b0}
+  button:disabled{opacity:.5;cursor:default}
+  label{display:grid;gap:4px;font-weight:500;margin-bottom:10px}
+  label.inline{display:flex;gap:8px;align-items:center;font-weight:400}
+  input,select,textarea{font:inherit;padding:8px 10px;border-radius:8px;border:1px solid #8c9196;background:#fff;width:100%}
+  input[type=checkbox],input[type=radio]{width:auto}
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:0;border-color:transparent}
+  .hint{color:var(--mute);font-size:13px;font-weight:400}
+  .tabs{display:flex;gap:4px;margin-bottom:12px;flex-wrap:wrap}
+  .tabs a{padding:6px 12px;border-radius:8px;color:var(--ink);font-weight:500}.tabs a.on{background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.08)}
+  .tools{display:flex;gap:8px;padding:12px;border-bottom:1px solid var(--line)}
+  .thumb{width:40px;height:40px;border-radius:8px;background:#eee;object-fit:cover;display:block}
+  .imgs{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+  .imgs figure{margin:0;position:relative}.imgs img{width:92px;height:92px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
+  .imgs button{position:absolute;top:4px;right:4px;padding:0 6px;border-radius:99px}
+  .bars{display:flex;align-items:flex-end;gap:6px;height:110px;margin-top:8px}
+  .bars div{flex:1;background:var(--accent);border-radius:4px 4px 0 0;min-height:2px;opacity:.85}
+  .bars div:hover{opacity:1}
+  .check li{margin:4px 0}
+  #toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1a1a1a;color:#fff;padding:10px 18px;border-radius:10px;display:none;z-index:9}
+  #toast.bad{background:#a8281c}
+  .muted{color:var(--mute)}
+  .right{text-align:right}
+  .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .login{max-width:340px;margin:20vh auto;text-align:center}
+  @media (max-width:860px){.app{grid-template-columns:1fr}aside{position:static;height:auto;flex-direction:row;flex-wrap:wrap}aside h1,aside .sp,aside .small{display:none}.two,.grid2{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}main{padding:16px}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toast" role="status"></div>
+<script>
+'use strict';
+const $ = (s, r = document) => r.querySelector(s);
+const rand = c => c == null ? '' : 'R' + (c / 100).toFixed(2).replace(/\B(?=(\d{3})+\.)/g, ' ');
+const toCents = v => { v = String(v).replace(/[^\d.,]/g, '').replace(',', '.'); return v === '' ? null : Math.round(parseFloat(v) * 100); };
+const fromCents = c => c == null ? '' : (c / 100).toFixed(2);
+const when = s => s ? new Date(s).toLocaleString('en-ZA', { dateStyle: 'medium', timeStyle: 'short' }) : '';
+const KINDS = { physical: 'Product', digital: 'Digital download', service_fixed: 'Service (fixed price)', service_quote: 'Service (quote)' };
+
+function h(tag, attrs = {}, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v === false || v == null) continue;
+    if (k === 'class') e.className = v;
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else if (k === 'value') e.value = v;
+    else if (k === 'checked' || k === 'disabled' || k === 'selected') { if (v) e.setAttribute(k, ''); e[k] = !!v; }
+    else e.setAttribute(k, v === true ? '' : v);
+  }
+  for (const k of kids.flat(Infinity)) if (k != null && k !== false) e.append(k.nodeType ? k : document.createTextNode(String(k)));
+  return e;
+}
+let tt;
+function toast(msg, bad) { const t = $('#toast'); t.textContent = msg; t.className = bad ? 'bad' : ''; t.style.display = 'block'; clearTimeout(tt); tt = setTimeout(() => t.style.display = 'none', 3500); }
+async function api(path, opts = {}) {
+  const init = { method: opts.method || 'GET', headers: { 'X-Requested-With': 'admin' } };
+  if (opts.json !== undefined) { init.headers['Content-Type'] = 'application/json'; init.body = JSON.stringify(opts.json); }
+  if (opts.form) init.body = opts.form;
+  const r = await fetch(path, init);
+  if (r.status === 401) { location.href = '/admin'; throw new Error('Sign in required'); }
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) {
+    const d = j.detail;
+    throw new Error(typeof d === 'string' ? d : Array.isArray(d) ? d.map(x => (x.loc || []).slice(-1) + ': ' + (x.msg || '').replace(/^Value error, /, '')).join('; ') : 'Request failed (' + r.status + ')');
+  }
+  return j;
+}
+const S = '/api/admin/store';
+const slug = t => t.toLowerCase().normalize('NFKD').replace(/[^\w\s-]/g, '').trim().replace(/[\s_]+/g, '-').replace(/-+/g, '-').slice(0, 80).replace(/^-|-$/g, '');
+const payBadge = s => h('span', { class: 'badge ' + ({ paid: 'ok', pending: 'warn', refunded: '', cancelled: 'bad' }[s] || '') }, { paid: 'Paid', pending: 'Payment pending', refunded: 'Refunded', cancelled: 'Cancelled' }[s] || s);
+const fulBadge = (o) => o.payment_status !== 'paid' ? h('span', { class: 'badge' }, '—') : h('span', { class: 'badge ' + (o.fulfilment === 'fulfilled' ? 'ok' : 'warn') }, o.fulfilment === 'fulfilled' ? 'Fulfilled' : 'Unfulfilled');
+const statusBadge = s => h('span', { class: 'badge ' + ({ active: 'ok', draft: 'warn', archived: '' }[s] || '') }, s[0].toUpperCase() + s.slice(1));
+
+// ------------------------------------------------------------------ shell
+const NAV = [['home', 'Home'], ['orders', 'Orders'], ['products', 'Products'], ['customers', 'Customers'], ['discounts', 'Discounts'], ['enquiries', 'Enquiries'], ['settings', 'Settings']];
+let counts = {};
+async function shell(view, content, title, actions) {
+  $('#app').replaceChildren(h('div', { class: 'app' },
+    h('aside', {}, h('h1', {}, 'Store admin'),
+      NAV.map(([k, label]) => h('a', { class: 'nav' + (view === k ? ' on' : ''), href: '#/' + k }, label,
+        k === 'orders' && counts.to_fulfil ? h('span', { class: 'pill' }, counts.to_fulfil) : null,
+        k === 'enquiries' && counts.new_enquiries ? h('span', { class: 'pill' }, counts.new_enquiries) : null)),
+      h('div', { class: 'sp' }),
+      h('a', { class: 'small', href: '/shop', target: '_blank', rel: 'noopener' }, 'View shop ↗'),
+      h('a', { class: 'small', href: '/admin' }, '← Website content')),
+    h('main', {}, h('div', { class: 'top' }, h('h2', {}, title), h('div', { class: 'row' }, actions || [])), content)));
+}
+function field(label, input, hint) { return h('label', {}, label, input, hint ? h('span', { class: 'hint' }, hint) : null); }
+function table(head, rows, empty = 'Nothing here yet.') {
+  if (!rows.length) return h('p', { class: 'muted', style: 'padding:18px' }, empty);
+  return h('table', {}, h('thead', {}, h('tr', {}, head.map(x => h('th', { class: x.endsWith('#') ? 'num' : '' }, x.replace('#', ''))))), h('tbody', {}, rows));
+}
+
+// ------------------------------------------------------------------ Home
+async function vHome() {
+  const s = await api(S + '/summary'); counts = s;
+  const max = Math.max(1, ...s.daily.map(d => d.t));
+  const todo = [];
+  if (!s.payfast) todo.push(['Connect PayFast', 'Add your PayFast merchant ID and key to server/.env so customers can pay by card or instant EFT.']);
+  if (s.payfast && s.sandbox) todo.push(['PayFast is in test mode', 'Set PAYFAST_SANDBOX=0 in server/.env when you go live.']);
+  if (!s.products) todo.push(['Add your first product or service', 'Go to Products → Add product, set it to Active.']);
+  todo.push(['Check Settings', 'Seller name, address and shipping must be filled in: South African law requires them on a shop.']);
+  await shell('home', [
+    h('div', { class: 'stats' },
+      [['Sales today', rand(s.today)], ['Last 7 days', rand(s.week)], ['Last 30 days', rand(s.month)], ['To fulfil', s.to_fulfil]].map(([a, b]) => h('div', { class: 'stat' }, h('small', {}, a), h('b', {}, b)))),
+    h('div', { class: 'two' },
+      h('div', {},
+        h('div', { class: 'card' }, h('h3', {}, 'Sales, last 14 days'),
+          h('div', { class: 'bars' }, s.daily.map(d => h('div', { style: `height:${Math.max(2, d.t / max * 100)}%`, title: d.d + ': ' + rand(d.t) }))),
+          h('p', { class: 'hint' }, `${s.orders_30d} paid orders in the last 30 days`)),
+        h('div', { class: 'card' }, h('h3', {}, 'Needs attention'),
+          h('p', {}, h('a', { href: '#/orders?f=unfulfilled' }, s.to_fulfil + ' order(s) to fulfil'), ' · ',
+            h('a', { href: '#/orders?f=pending' }, s.awaiting_payment + ' awaiting payment'), ' · ',
+            h('a', { href: '#/enquiries' }, s.new_enquiries + ' new enquiries')),
+          s.low_stock.length ? h('div', {}, h('p', { class: 'muted' }, 'Low stock'), h('ul', {}, s.low_stock.map(p => h('li', {}, h('a', { href: '#/products/' + p.id }, p.title), ' — ' + p.stock + ' left')))) : null)),
+      h('div', { class: 'card' }, h('h3', {}, 'Setup'), h('ul', { class: 'check' }, todo.map(([a, b]) => h('li', {}, h('b', {}, a), h('div', { class: 'hint' }, b))))))
+  ], 'Home');
+}
+
+// ------------------------------------------------------------------ Orders
+async function vOrders(q) {
+  const filter = q.get('f') || '', text = q.get('q') || '', email = q.get('email') || '';
+  const params = new URLSearchParams();
+  if (text) params.set('q', text);
+  if (email) params.set('email', email);
+  if (filter === 'unfulfilled' || filter === 'fulfilled') params.set('fulfilment', filter);
+  else if (filter) params.set('payment', filter);
+  const [rows, s] = await Promise.all([api(S + '/orders?' + params), api(S + '/summary')]); counts = s;
+  const tabs = [['', 'All'], ['unfulfilled', 'Unfulfilled'], ['pending', 'Awaiting payment'], ['paid', 'Paid'], ['refunded', 'Refunded'], ['cancelled', 'Cancelled']];
+  const search = h('input', { placeholder: 'Search order, name or email', value: text, onkeydown: e => { if (e.key === 'Enter') location.hash = `#/orders?f=${filter}&q=${encodeURIComponent(e.target.value)}`; } });
+  await shell('orders', [
+    h('div', { class: 'tabs' }, tabs.map(([k, l]) => h('a', { class: k === filter ? 'on' : '', href: '#/orders?f=' + k }, l))),
+    email ? h('p', {}, 'Orders from ', h('b', {}, email), ' · ', h('a', { href: '#/orders' }, 'clear')) : null,
+    h('div', { class: 'card flush' }, h('div', { class: 'tools' }, search),
+      table(['Order', 'Date', 'Customer', 'Payment', 'Fulfilment', 'Items#', 'Total#'], rows.map(o => h('tr', { class: 'click', onclick: () => location.hash = '#/orders/' + o.id },
+        h('td', {}, h('b', {}, o.number)), h('td', {}, when(o.created)), h('td', {}, o.name), h('td', {}, payBadge(o.payment_status)), h('td', {}, fulBadge(o)),
+        h('td', { class: 'num' }, o.items), h('td', { class: 'num' }, rand(o.total_cents)))), 'No orders yet.'))
+  ], 'Orders');
+}
+async function vOrder(id) {
+  const o = await api(`${S}/orders/${id}`);
+  const tracking = h('input', { value: o.tracking, placeholder: 'Courier and tracking number (optional)' });
+  const note = h('textarea', { rows: 3 }, o.admin_note);
+  const act = async (action, extra = {}, confirmMsg) => {
+    if (confirmMsg && !confirm(confirmMsg)) return;
+    try { await api(`${S}/orders/${id}/action`, { method: 'POST', json: { action, ...extra } }); toast('Done'); route(); } catch (e) { toast(e.message, true); }
+  };
+  const restock = h('input', { type: 'checkbox' });
+  const a = o.address || {};
+  const buttons = [];
+  if (o.payment_status === 'pending') buttons.push(h('button', { class: 'primary', onclick: () => act('mark_paid', {}, 'Mark this order as paid? Only do this once the money is in your account.') }, 'Mark as paid'),
+    h('button', { class: 'danger', onclick: () => act('cancel', {}, 'Cancel this order and return the stock?') }, 'Cancel order'));
+  if (o.payment_status === 'paid') {
+    buttons.push(o.fulfilment === 'fulfilled' ? h('button', { onclick: () => act('unfulfil') }, 'Mark unfulfilled') : h('button', { class: 'primary', onclick: () => act('fulfil', { tracking: tracking.value }) }, 'Mark as fulfilled'),
+      h('button', { class: 'danger', onclick: () => act('refund', { restock: restock.checked }, 'Mark as refunded? Send the money back from your PayFast dashboard or bank first.') }, 'Refund'),
+      h('label', { class: 'inline' }, restock, 'Put items back in stock'));
+  }
+  await shell('orders', h('div', { class: 'two' },
+    h('div', {},
+      h('div', { class: 'card' }, h('div', { class: 'row' }, payBadge(o.payment_status), fulBadge(o), h('span', { class: 'muted' }, when(o.created) + ' · ' + o.payment_method.toUpperCase() + (o.pf_payment_id ? ' · ref ' + o.pf_payment_id : ''))),
+        h('div', { class: 'row', style: 'margin-top:12px' }, buttons)),
+      h('div', { class: 'card flush' }, table(['Item', 'Type', 'Qty#', 'Price#', 'Total#'], o.items.map(i => h('tr', {},
+        h('td', {}, i.title, i.download_token ? h('div', { class: 'hint' }, `Downloads used: ${i.downloads}`) : null), h('td', {}, KINDS[i.kind]), h('td', { class: 'num' }, i.qty), h('td', { class: 'num' }, rand(i.unit_cents)), h('td', { class: 'num' }, rand(i.unit_cents * i.qty)))))),
+      h('div', { class: 'card' }, h('table', {}, h('tbody', {},
+        [['Subtotal', rand(o.subtotal_cents)], o.discount_cents ? ['Discount ' + o.discount_code, '−' + rand(o.discount_cents)] : null,
+          o.shipping_method !== 'none' ? [o.shipping_method === 'collect' ? 'Collection' : 'Delivery', rand(o.shipping_cents)] : null, ['Total', rand(o.total_cents)]]
+          .filter(Boolean).map(([k, v]) => h('tr', {}, h('td', {}, k), h('td', { class: 'num' }, v)))))),
+      h('div', { class: 'card' }, h('h3', {}, 'Timeline'), h('p', {}, 'Placed ' + when(o.created)), o.paid_at ? h('p', {}, 'Paid ' + when(o.paid_at)) : null, h('p', { class: 'hint' }, 'Terms accepted ' + when(o.terms_accepted_at)))),
+    h('div', {},
+      h('div', { class: 'card' }, h('h3', {}, 'Customer'), h('p', {}, h('b', {}, o.name)), h('p', {}, h('a', { href: 'mailto:' + o.email }, o.email)), o.phone ? h('p', {}, o.phone) : null,
+        h('p', {}, h('a', { href: '#/orders?email=' + encodeURIComponent(o.email) }, (o.other_orders + 1) + ' order(s) from this customer'))),
+      o.shipping_method === 'delivery' ? h('div', { class: 'card' }, h('h3', {}, 'Delivery address'), h('p', {}, [a.line1, a.line2, a.suburb, a.city, a.province, a.postcode].filter(Boolean).join(', '))) : null,
+      o.shipping_method === 'collect' ? h('div', { class: 'card' }, h('h3', {}, 'Collection'), h('p', {}, 'Customer will collect.')) : null,
+      o.preferred_date ? h('div', { class: 'card' }, h('h3', {}, 'Booking request'), h('p', {}, o.preferred_date + (o.preferred_time ? ', ' + o.preferred_time : '')), h('p', { class: 'hint' }, 'Confirm the time with the customer by email.')) : null,
+      o.customer_note ? h('div', { class: 'card' }, h('h3', {}, 'Customer note'), h('p', {}, o.customer_note)) : null,
+      h('div', { class: 'card' }, h('h3', {}, 'Tracking and notes'), field('Tracking (shown to the customer)', tracking), field('Private note', note),
+        h('button', { onclick: async () => { try { await api(`${S}/orders/${id}`, { method: 'PUT', json: { admin_note: note.value, tracking: tracking.value } }); toast('Saved'); } catch (e) { toast(e.message, true); } } }, 'Save'),
+        h('p', { class: 'hint' }, 'Customer page: ', h('a', { href: o.link, target: '_blank', rel: 'noopener' }, o.link), ' (needs the customer\'s private key to open)')))
+  ), o.number, h('a', { class: 'btn', href: '#/orders' }, '← Orders'));
+}
+
+// ------------------------------------------------------------------ Products
+async function vProducts(q) {
+  const status = q.get('s') || '', text = q.get('q') || '';
+  const rows = await api(S + '/products?' + new URLSearchParams({ q: text, status }));
+  const search = h('input', { placeholder: 'Search products', value: text, onkeydown: e => { if (e.key === 'Enter') location.hash = `#/products?s=${status}&q=${encodeURIComponent(e.target.value)}`; } });
+  await shell('products', [
+    h('div', { class: 'tabs' }, [['', 'All'], ['active', 'Active'], ['draft', 'Draft'], ['archived', 'Archived']].map(([k, l]) => h('a', { class: k === status ? 'on' : '', href: '#/products?s=' + k }, l))),
+    h('div', { class: 'card flush' }, h('div', { class: 'tools' }, search),
+      table(['', 'Product', 'Status', 'Inventory', 'Type', 'Price#'], rows.map(p => h('tr', { class: 'click', onclick: () => location.hash = '#/products/' + p.id },
+        h('td', { style: 'width:56px' }, p.images[0] ? h('img', { class: 'thumb', src: p.images[0], alt: '' }) : h('div', { class: 'thumb' })),
+        h('td', {}, h('b', {}, p.title), p.category ? h('div', { class: 'hint' }, p.category) : null), h('td', {}, statusBadge(p.status)),
+        h('td', {}, p.kind === 'physical' ? (p.stock == null ? 'Not tracked' : p.stock + ' in stock') : '—'), h('td', {}, KINDS[p.kind]),
+        h('td', { class: 'num' }, p.kind === 'service_quote' ? (p.price_cents != null ? 'from ' + rand(p.price_cents) : 'Quote') : rand(p.price_cents)))), 'No products yet. Add your first one.'))
+  ], 'Products', h('a', { class: 'btn primary', href: '#/products/new' }, 'Add product'));
+}
+async function vProduct(id) {
+  const isNew = id === 'new';
+  const p = isNew ? { id: '', kind: 'physical', title: '', summary: '', description: '', price_cents: null, compare_at_cents: null, images: [], category: '', status: 'draft', stock: null, digital_file: '', sku: '', featured: false, duration: '' } : await api(`${S}/products/${id}`);
+  const st = { ...p, images: [...p.images] };
+  const title = h('input', { value: p.title, maxlength: 140 });
+  const sl = h('input', { value: p.id, disabled: !isNew, maxlength: 80 });
+  let slugTouched = !isNew;
+  sl.oninput = () => slugTouched = true;
+  title.oninput = () => { if (!slugTouched) sl.value = slug(title.value); };
+  const summary = h('input', { value: p.summary, maxlength: 300 });
+  const desc = h('textarea', { rows: 9 }, p.description);
+  const price = h('input', { value: fromCents(p.price_cents), inputmode: 'decimal', placeholder: '0.00' });
+  const compare = h('input', { value: fromCents(p.compare_at_cents), inputmode: 'decimal', placeholder: '0.00' });
+  const track = h('input', { type: 'checkbox', checked: p.stock != null });
+  const stock = h('input', { type: 'number', min: 0, value: p.stock ?? 0 });
+  const sku = h('input', { value: p.sku, maxlength: 60 });
+  const duration = h('input', { value: p.duration, placeholder: 'e.g. 1 hour', maxlength: 60 });
+  const kind = h('select', {}, Object.entries(KINDS).map(([k, l]) => h('option', { value: k, selected: k === p.kind }, l)));
+  const statusSel = h('select', {}, ['active', 'draft', 'archived'].map(k => h('option', { value: k, selected: k === p.status }, k[0].toUpperCase() + k.slice(1))));
+  const category = h('input', { value: p.category, maxlength: 60, placeholder: 'e.g. Electronics' });
+  const featured = h('input', { type: 'checkbox', checked: p.featured });
+  const imgBox = h('div', { class: 'imgs' });
+  const fileInfo = h('p', { class: 'hint' });
+  const drawImgs = () => imgBox.replaceChildren(...st.images.map((u, i) => h('figure', {}, h('img', { src: u, alt: '' }), h('button', { type: 'button', title: 'Remove', onclick: () => { st.images.splice(i, 1); drawImgs(); } }, '×'))));
+  const drawFile = () => fileInfo.textContent = st.digital_file ? 'Current file: ' + st.digital_file.replace(/^[0-9a-f]{8}-/, '') : 'No file uploaded yet.';
+  drawImgs(); drawFile();
+  const imgIn = h('input', { type: 'file', accept: 'image/png,image/jpeg,image/webp,image/gif', onchange: async e => {
+    const f = e.target.files[0]; if (!f) return; const fd = new FormData(); fd.append('file', f);
+    try { toast('Uploading…'); const r = await api('/api/admin/upload', { method: 'POST', form: fd }); st.images.push(r.url); drawImgs(); toast('Image added'); } catch (er) { toast(er.message, true); } e.target.value = '';
+  } });
+  const fileIn = h('input', { type: 'file', onchange: async e => {
+    const f = e.target.files[0]; if (!f) return; const fd = new FormData(); fd.append('file', f);
+    try { toast('Uploading…'); const r = await api(S + '/digital-upload', { method: 'POST', form: fd }); st.digital_file = r.file; drawFile(); toast('File uploaded'); } catch (er) { toast(er.message, true); } e.target.value = '';
+  } });
+  const physBox = h('div', { class: 'card' }, h('h3', {}, 'Inventory'),
+    h('label', { class: 'inline' }, track, 'Track quantity'), h('div', { class: 'grid2' }, field('Quantity in stock', stock), field('SKU (optional)', sku)));
+  const digBox = h('div', { class: 'card' }, h('h3', {}, 'Digital file'), fileInfo, fileIn, h('p', { class: 'hint' }, 'Kept private on the server. Customers get a link only after payment. Max 50 MB.'));
+  const svcBox = h('div', { class: 'card' }, h('h3', {}, 'Service details'), field('Duration', duration));
+  const priceHint = h('span', { class: 'hint' });
+  const sync = () => {
+    const k = kind.value;
+    physBox.hidden = k !== 'physical'; digBox.hidden = k !== 'digital'; svcBox.hidden = !k.startsWith('service');
+    priceHint.textContent = k === 'service_quote' ? 'Optional: shown as "From R…". Leave empty to show "Quote on request". Customers send an enquiry; they cannot pay online.' : '';
+  };
+  kind.onchange = sync; sync();
+  const save = async () => {
+    const body = { id: sl.value.trim() || slug(title.value), kind: kind.value, title: title.value.trim(), summary: summary.value, description: desc.value,
+      price_cents: toCents(price.value), compare_at_cents: toCents(compare.value), images: st.images, category: category.value.trim(), status: statusSel.value,
+      stock: kind.value === 'physical' && track.checked ? Math.max(0, parseInt(stock.value, 10) || 0) : null, digital_file: st.digital_file, sku: sku.value.trim(), featured: featured.checked, duration: duration.value.trim() };
+    try {
+      await api(isNew ? S + '/products' : `${S}/products/${id}`, { method: isNew ? 'POST' : 'PUT', json: body });
+      toast('Saved'); if (isNew) location.hash = '#/products/' + body.id;
+    } catch (e) { toast(e.message, true); }
+  };
+  const del = async () => {
+    if (!confirm('Delete this product? Products with orders can only be archived.')) return;
+    try { await api(`${S}/products/${id}`, { method: 'DELETE' }); toast('Deleted'); location.hash = '#/products'; } catch (e) { toast(e.message, true); }
+  };
+  await shell('products', h('div', { class: 'two' },
+    h('div', {},
+      h('div', { class: 'card' }, field('Title', title), field('URL name', sl, isNew ? 'Used in the web address. Letters, numbers and dashes. Cannot be changed later.' : null),
+        field('Short summary', summary), field('Description (Markdown allowed)', desc)),
+      h('div', { class: 'card' }, h('h3', {}, 'Photos'), imgBox, imgIn, h('p', { class: 'hint' }, 'The first photo is the main one. Uploaded images are saved to your GitHub repo.')),
+      h('div', { class: 'card' }, h('h3', {}, 'Pricing (South African rand)'), h('div', { class: 'grid2' }, field('Price (R)', price, null), field('Compare-at price (R)', compare, 'Optional. Shows the old price crossed out.')), priceHint),
+      physBox, digBox, svcBox),
+    h('div', {},
+      h('div', { class: 'card' }, field('Status', statusSel, 'Draft and archived items are hidden from the shop.'), field('Type', kind)),
+      h('div', { class: 'card' }, field('Category', category), h('label', { class: 'inline' }, featured, 'Feature at the top of the shop'))
+    )
+  ), isNew ? 'Add product' : p.title, [h('a', { class: 'btn', href: '#/products' }, '← Products'), isNew ? null : h('button', { class: 'danger', onclick: del }, 'Delete'),
+    isNew ? null : h('a', { class: 'btn', href: '/shop/' + p.id, target: '_blank', rel: 'noopener' }, 'View'), h('button', { class: 'primary', onclick: save }, 'Save')]);
+}
+
+// ------------------------------------------------------------------ Customers
+async function vCustomers(q) {
+  const text = q.get('q') || '';
+  const rows = await api(S + '/customers?' + new URLSearchParams({ q: text }));
+  const search = h('input', { placeholder: 'Search customers', value: text, onkeydown: e => { if (e.key === 'Enter') location.hash = '#/customers?q=' + encodeURIComponent(e.target.value); } });
+  await shell('customers', h('div', { class: 'card flush' }, h('div', { class: 'tools' }, search),
+    table(['Customer', 'Orders#', 'Spent#', 'Last order', ''], rows.map(c => h('tr', {},
+      h('td', {}, h('a', { href: '#/orders?email=' + encodeURIComponent(c.email) }, h('b', {}, c.name)), h('div', { class: 'hint' }, c.email + (c.phone ? ' · ' + c.phone : ''))),
+      h('td', { class: 'num' }, c.orders), h('td', { class: 'num' }, rand(c.spent)), h('td', {}, when(c.last_order)),
+      h('td', { class: 'right' }, h('button', { class: 'danger', title: 'POPIA erasure request', onclick: async () => {
+        if (!confirm(`Erase personal details for ${c.email}? Their orders stay (anonymised) for your records. This cannot be undone.`)) return;
+        try { const r = await api(`${S}/customers?email=${encodeURIComponent(c.email)}`, { method: 'DELETE' }); toast(r.orders_anonymised + ' order(s) anonymised'); route(); } catch (e) { toast(e.message, true); }
+      } }, 'Erase data')))), 'No customers yet.')), 'Customers');
+}
+
+// ------------------------------------------------------------------ Discounts
+async function vDiscounts() {
+  const rows = await api(S + '/discounts');
+  const code = h('input', { placeholder: 'SUMMER10', maxlength: 40, style: 'text-transform:uppercase' });
+  const type = h('select', {}, h('option', { value: 'percent' }, 'Percentage off'), h('option', { value: 'fixed' }, 'Fixed amount off (R)'));
+  const val = h('input', { inputmode: 'decimal', placeholder: '10' });
+  const min = h('input', { inputmode: 'decimal', placeholder: '0' });
+  const max = h('input', { type: 'number', min: 1, placeholder: 'Unlimited' });
+  const exp = h('input', { type: 'date' });
+  const add = async () => {
+    const v = parseFloat(String(val.value).replace(',', '.'));
+    try {
+      await api(S + '/discounts', { method: 'PUT', json: { code: code.value.trim().toUpperCase(), type: type.value, value: type.value === 'percent' ? Math.round(v) : Math.round(v * 100),
+        min_cents: toCents(min.value) || 0, max_uses: max.value ? +max.value : null, expires: exp.value || null, active: true } });
+      toast('Saved'); route();
+    } catch (e) { toast(e.message, true); }
+  };
+  await shell('discounts', [
+    h('div', { class: 'card' }, h('h3', {}, 'New discount code'), h('div', { class: 'grid2' }, field('Code', code), field('Type', type), field('Value', val, 'Percent (e.g. 10) or rand (e.g. 50)'), field('Minimum order (R)', min), field('Max uses', max), field('Expires on', exp)),
+      h('button', { class: 'primary', onclick: add }, 'Save code')),
+    h('div', { class: 'card flush' }, table(['Code', 'Discount', 'Min order#', 'Used#', 'Expires', 'Status', ''], rows.map(d => h('tr', {},
+      h('td', {}, h('b', {}, d.code)), h('td', {}, d.type === 'percent' ? d.value + '%' : rand(d.value)), h('td', { class: 'num' }, rand(d.min_cents)),
+      h('td', { class: 'num' }, d.uses + (d.max_uses ? ' / ' + d.max_uses : '')), h('td', {}, d.expires || '—'), h('td', {}, h('span', { class: 'badge ' + (d.active ? 'ok' : '') }, d.active ? 'Active' : 'Off')),
+      h('td', { class: 'right' },
+        h('button', { onclick: async () => { try { await api(S + '/discounts', { method: 'PUT', json: { ...d, active: !d.active } }); route(); } catch (e) { toast(e.message, true); } } }, d.active ? 'Turn off' : 'Turn on'), ' ',
+        h('button', { class: 'danger', onclick: async () => { if (confirm('Delete ' + d.code + '?')) { await api(`${S}/discounts/${encodeURIComponent(d.code)}`, { method: 'DELETE' }); route(); } } }, 'Delete')))), 'No discount codes yet.'))
+  ], 'Discounts');
+}
+
+// ------------------------------------------------------------------ Enquiries
+async function vEnquiries(q) {
+  const f = q.get('s') || '';
+  const [rows, s] = await Promise.all([api(S + '/enquiries?status=' + f), api(S + '/summary')]); counts = s;
+  await shell('enquiries', [
+    h('div', { class: 'tabs' }, [['', 'All'], ['new', 'New'], ['replied', 'Replied'], ['closed', 'Closed']].map(([k, l]) => h('a', { class: k === f ? 'on' : '', href: '#/enquiries?s=' + k }, l))),
+    rows.length ? rows.map(e => {
+      const sel = h('select', {}, ['new', 'replied', 'closed'].map(k => h('option', { value: k, selected: k === e.status }, k)));
+      const note = h('input', { value: e.admin_note, placeholder: 'Private note' });
+      return h('div', { class: 'card' }, h('div', { class: 'row' }, h('b', {}, e.name), h('a', { href: 'mailto:' + e.email }, e.email), e.phone ? h('span', {}, e.phone) : null, h('span', { class: 'muted' }, when(e.created))),
+        e.product_title ? h('p', { class: 'hint' }, 'About: ' + e.product_title) : null, h('p', { style: 'white-space:pre-wrap' }, e.message),
+        h('div', { class: 'grid2' }, field('Status', sel), field('Note', note)),
+        h('button', { onclick: async () => { try { await api(`${S}/enquiries/${e.id}`, { method: 'PUT', json: { status: sel.value, admin_note: note.value } }); toast('Saved'); } catch (er) { toast(er.message, true); } } }, 'Save'));
+    }) : h('p', { class: 'muted' }, 'No enquiries.')
+  ], 'Enquiries');
+}
+
+// ------------------------------------------------------------------ Settings
+async function vSettings() {
+  const s = await api(S + '/settings');
+  const el = {};
+  const t = (k, label, hint, opts = {}) => el[k] = h('input', { value: s[k], ...opts });
+  const money = k => el[k] = h('input', { value: fromCents(s[k]), inputmode: 'decimal' });
+  const bool = (k, label) => { el[k] = h('input', { type: 'checkbox', checked: s[k] }); return h('label', { class: 'inline' }, el[k], label); };
+  const save = async () => {
+    const g = k => el[k].type === 'checkbox' ? el[k].checked : el[k].value;
+    const body = { enabled: g('enabled'), store_name: g('store_name'), tagline: g('tagline'), announcement: g('announcement'), banner_title: g('banner_title'), banner_text: g('banner_text'), banner_image: g('banner_image'), intro: g('intro'), seller_name: g('seller_name'), seller_address: g('seller_address'),
+      seller_email: g('seller_email'), seller_phone: g('seller_phone'), shipping_flat_cents: toCents(g('shipping_flat_cents')) || 0,
+      free_shipping_over_cents: toCents(g('free_shipping_over_cents')) || 0, allow_collection: g('allow_collection'), collection_note: g('collection_note'),
+      eft_instructions: g('eft_instructions'), notify_email: g('notify_email'), download_limit: +g('download_limit') || 5, return_days: +g('return_days') || 7 };
+    try { await api(S + '/settings', { method: 'PUT', json: body }); toast('Settings saved'); } catch (e) { toast(e.message, true); }
+  };
+  el.eft_instructions = h('textarea', { rows: 4 }, s.eft_instructions);
+  await shell('settings', [
+    h('div', { class: 'card' }, h('h3', {}, 'Connections'),
+      h('p', {}, 'PayFast: ', h('span', { class: 'badge ' + (s._payfast ? (s._testmode ? 'warn' : 'ok') : 'bad') }, s._payfast ? (s._testmode ? 'Connected (test mode)' : 'Connected (live)') : 'Not connected')),
+      h('p', {}, 'Order emails: ', h('span', { class: 'badge ' + (s._smtp ? 'ok' : '') }, s._smtp ? 'On' : 'Off')),
+      h('p', { class: 'hint' }, 'These are set in server/.env on the server, never here, so secrets never reach GitHub.')),
+    h('div', { class: 'card' }, h('h3', {}, 'Shop'), bool('enabled', 'Shop is open (shows the Shop link and pages)'),
+      field('Shop name', t('store_name')), field('Tagline (under the logo and in the footer)', t('tagline')), field('Short description (search engines)', t('intro'))),
+    h('div', { class: 'card' }, h('h3', {}, 'Home page banner'),
+      field('Announcement bar (optional)', t('announcement'), 'A thin strip at the very top, e.g. "Free delivery over R1 000"'),
+      field('Banner heading', t('banner_title')), field('Banner text', t('banner_text')),
+      field('Banner image', t('banner_image'), 'Optional. Paste an uploaded image link or upload below.'),
+      h('input', { type: 'file', accept: 'image/png,image/jpeg,image/webp', onchange: async e => {
+        const f = e.target.files[0]; if (!f) return; const fd = new FormData(); fd.append('file', f);
+        try { toast('Uploading…'); const r = await api('/api/admin/upload', { method: 'POST', form: fd }); el.banner_image.value = r.url; toast('Uploaded. Press Save settings.'); } catch (er) { toast(er.message, true); }
+      } })),
+    h('div', { class: 'card' }, h('h3', {}, 'Seller details (shown on Terms of Sale; required by law)'),
+      field('Your full name', t('seller_name'), 'The person who legally sells the items.'), field('Physical address', t('seller_address')),
+      h('div', { class: 'grid2' }, field('Email', t('seller_email')), field('Phone', t('seller_phone'))), field('Send order alerts to', t('notify_email'), 'Defaults to the email above.')),
+    h('div', { class: 'card' }, h('h3', {}, 'Delivery'),
+      h('div', { class: 'grid2' }, field('Delivery fee (R)', money('shipping_flat_cents')), field('Free delivery over (R)', money('free_shipping_over_cents'), '0 = never free')),
+      bool('allow_collection', 'Allow collection'), field('Collection note', t('collection_note'))),
+    h('div', { class: 'card' }, h('h3', {}, 'Payments and policies'),
+      field('Manual EFT instructions', el.eft_instructions, 'Bank, account number, branch code. Leave empty to hide the EFT option.'),
+      h('div', { class: 'grid2' }, field('Downloads allowed per file', t('download_limit', '', '', { type: 'number', min: 1 })),
+        field('Cooling-off days', t('return_days', '', '', { type: 'number', min: 7 }), 'The law requires at least 7.'))),
+    h('button', { class: 'primary', onclick: save }, 'Save settings')
+  ], 'Settings');
+}
+
+// ------------------------------------------------------------------ router
+async function route() {
+  const [path, qs] = (location.hash.slice(1) || '/home').split('?');
+  const q = new URLSearchParams(qs || ''), parts = path.split('/').filter(Boolean);
+  try {
+    switch (parts[0]) {
+      case 'orders': return parts[1] ? await vOrder(parts[1]) : await vOrders(q);
+      case 'products': return parts[1] ? await vProduct(parts[1]) : await vProducts(q);
+      case 'customers': return await vCustomers(q);
+      case 'discounts': return await vDiscounts();
+      case 'enquiries': return await vEnquiries(q);
+      case 'settings': return await vSettings();
+      default: return await vHome();
+    }
+  } catch (e) { $('#app').replaceChildren(h('main', {}, h('p', { class: 'muted' }, e.message))); }
+}
+addEventListener('hashchange', route);
+route();
+</script>
+</body>
+</html>

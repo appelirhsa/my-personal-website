@@ -1,73 +1,40 @@
-<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-{%- set title = page_title or s.site.title %}
-{%- set desc = page_desc or s.site.description %}
-{%- set og_image = (og_image or s.hero.photo) | safe_url %}
-<title>{{ title }}</title>
-<meta name="description" content="{{ desc }}">
-<link rel="canonical" href="{{ site_url }}{{ canonical or request.url.path }}">
-{% if s.site.google_verification %}<meta name="google-site-verification" content="{{ s.site.google_verification }}">{% endif %}
-<meta property="og:type" content="{{ og_type or 'website' }}">
-<meta property="og:title" content="{{ title }}">
-<meta property="og:description" content="{{ desc }}">
-<meta property="og:url" content="{{ site_url }}{{ canonical or request.url.path }}">
-<meta property="og:site_name" content="{{ s.hero.short_name }}">
-{% if og_image %}<meta property="og:image" content="{{ site_url if og_image.startswith('/') else '' }}{{ og_image }}">{% endif %}
-<meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="/images/profile.jpg">
-<link rel="preload" href="/assets/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/fonts/fonts.css">
-<link rel="stylesheet" href="/assets/site.css">
-{% block head %}{% endblock %}
-</head>
-<body>
-<header class="nav">
-  <a class="brand" href="/">{{ s.hero.short_name }}</a>
-  <nav class="links" id="links" aria-label="Main">
-    <a href="/works" {% if nav == 'works' %}class="on"{% endif %}>Works</a>
-    <a href="/about" {% if nav == 'about' %}class="on"{% endif %}>About</a>
-    <a href="/contact" {% if nav == 'contact' %}class="on"{% endif %}>Contact</a>
-    {% if s.site.blog_url %}<a href="{{ s.site.blog_url | safe_url }}" target="_blank" rel="noopener">Blog</a>{% endif %}
-    {% if s.hero.cv_url %}<a class="btn dark small only-mobile" href="/cv">Download CV</a>{% endif %}
-  </nav>
-  {% if s.hero.cv_url %}<a class="btn dark hide-mobile" href="/cv">Download CV</a>{% endif %}
-  <button class="burger" id="burger" aria-label="Menu" aria-expanded="false"><span></span><span></span></button>
-</header>
+{% extends "base.html" %}
+{% block main %}
+<article class="wrap case legal-page">
+  <h1>Terms of Use &amp; Legal Notice</h1>
+  <p class="lead">Last updated {{ legal_updated }}.</p>
+  <div class="prose">
+    <h2>1. About this website</h2>
+    <p>This is the personal portfolio website of {{ s.hero.name }}, {{ s.contact.location or 'South Africa' }}. Contact: <a href="mailto:{{ s.contact.email }}">{{ s.contact.email }}</a>{% if s.contact.phone %}, {{ s.contact.phone }}{% endif %}. The site presents my education, experience and projects.{% if store_on() %} It also hosts a small shop. Purchases are governed by the <a href="/terms-of-sale">Terms of Sale</a> and <a href="/shipping-returns">Shipping, Delivery and Returns</a>.{% else %} It does not sell goods or services and does not take payments.{% endif %} Please also read the <a href="/privacy">Privacy Policy</a>.</p>
 
-<main>{% block main %}{% endblock %}</main>
+    <h2>2. Copyright and permitted use</h2>
+    <p>Unless stated otherwise, the text, designs, photographs, project write-ups and CV on this site are © {{ year }} {{ s.hero.name }}, all rights reserved. You are welcome to link to any page, and to quote short extracts with clear credit and a link back. Please ask before copying, republishing or using anything commercially. Names, logos and trademarks of other organisations that appear here belong to their owners and are used only to describe my education and experience.</p>
 
-<section class="cta-banner">
-  <div class="wrap">
-    <h2>{{ s.contact.cta_heading or "Let's work together" }}</h2>
-    <div class="cta-actions">
-      {% if s.contact.email %}<a class="btn light" href="mailto:{{ s.contact.email }}">Email me</a>{% endif %}
-      {% if s.hero.cv_url %}<a class="btn ghost" href="/cv">Download CV</a>{% endif %}
-    </div>
+    <h2>3. Projects, accuracy and no professional advice</h2>
+    <p>The projects shown are academic, research and personal work. Some, such as SecurePulse, are concepts and are not real products or services, and are not for sale. Information is provided in good faith for general interest only and may be incomplete or out of date. Nothing here is professional engineering advice, and circuits, designs or code described on this site should not be built, installed or relied on for any safety-related purpose without qualified review.</p>
+
+    <h2>4. Links to other websites</h2>
+    <p>Links to third-party websites are provided for convenience. I do not control them and am not responsible for their content or privacy practices.</p>
+
+    <h2>5. Acceptable use</h2>
+    <p>Please do not use the contact form to send unlawful, abusive or unsolicited promotional content, and do not attempt to gain unauthorised access to this website or its administration area, or to disrupt it. Unauthorised access to computer systems is a criminal offence under the Cybercrimes Act 19 of 2020.</p>
+
+    <h2>6. Limitation of liability</h2>
+    <p>To the fullest extent permitted by law, I am not liable for any loss or damage arising from your use of, or reliance on, this website or its content. This does not limit any liability that cannot lawfully be excluded.</p>
+
+    <h2>7. Open-source software and fonts</h2>
+    <p>This site uses the following freely licensed components, served from this server:</p>
+    <ul>
+      <li>Geist typeface, © The Geist Project Authors, SIL Open Font License 1.1 (<a href="/assets/fonts/LICENSE-Geist-OFL.txt">licence</a>). Inter typeface, © The Inter Project Authors, SIL Open Font License 1.1 (<a href="/assets/fonts/LICENSE-Inter-OFL.txt">licence</a>), used on the SecurePulse demo pages.</li>
+      <li>Font Awesome Free 6.7.2, © Fonticons, Inc.: icons under CC BY 4.0, fonts under SIL OFL 1.1, code under MIT (<a href="/assets/vendor/fontawesome/LICENSE.txt">licence</a>). Used on the SecurePulse demo pages.</li>
+      <li>Chart.js 4.6.1, © Chart.js Contributors, MIT licence (<a href="/assets/vendor/chartjs/LICENSE.md">licence</a>). Used on the SecurePulse demo dashboard.</li>
+    </ul>
+
+    <h2>8. Governing law</h2>
+    <p>These terms are governed by the laws of the Republic of South Africa, and the South African courts have jurisdiction over any dispute arising from them.</p>
+
+    <h2>9. Changes</h2>
+    <p>I may update these terms from time to time. The current version is always the one on this page.</p>
   </div>
-</section>
-
-<footer class="foot">
-  <div class="wrap foot-grid">
-    <div>
-      <a class="brand" href="/">{{ s.hero.name }}</a>
-      <p class="muted">{{ s.hero.role }}<br>{{ s.contact.location }}</p>
-    </div>
-    <div>
-      <h4>Navigation</h4>
-      <a href="/">Home</a><a href="/works">Works</a><a href="/about">About</a><a href="/contact">Contact</a>
-    </div>
-    <div>
-      <h4>Connect</h4>
-      {% for label, key in [('LinkedIn','linkedin'),('GitHub','github'),('Instagram','instagram'),('Facebook','facebook'),('WhatsApp','whatsapp')] %}
-        {% if s.contact[key] %}<a href="{{ s.contact[key] | safe_url }}" target="_blank" rel="noopener">{{ label }}</a>{% endif %}
-      {% endfor %}
-    </div>
-  </div>
-  <div class="wrap legal">© {{ year }} {{ s.hero.name }}. All rights reserved. · <a href="/privacy">Privacy Policy</a> · <a href="/terms">Terms of Use</a></div>
-</footer>
-<script src="/assets/site.js" defer></script>
-</body>
-</html>
+</article>
+{% endblock %}
