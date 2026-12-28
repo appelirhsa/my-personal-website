@@ -6,6 +6,24 @@
     burger.setAttribute('aria-expanded', String(open));
   });
 
+
+  // Nav hides on scroll down, returns on scroll up; hero photo drifts slower than the page
+  const nav = document.querySelector('.nav'), photo = document.querySelector('.hero-photo');
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let lastY = window.scrollY, ticking = false;
+  const onScroll = () => {
+    const y = window.scrollY;
+    if (nav && !calm) {
+      const menuOpen = links && links.classList.contains('open');
+      if (y > lastY + 6 && y > 120 && !menuOpen) nav.classList.add('hide');
+      else if (y < lastY - 6 || y < 120) nav.classList.remove('hide');
+    }
+    if (photo && !calm && y < window.innerHeight * 1.2) photo.style.setProperty('--py', (y * 0.22).toFixed(1) + 'px');
+    lastY = y; ticking = false;
+  };
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
+  onScroll();
+
   // Fade-up on scroll (content is visible without JS; this only enhances)
   if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     const io = new IntersectionObserver(es => es.forEach(e => {
