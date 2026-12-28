@@ -137,13 +137,38 @@
   ],
   "projects": [
     {
+      "id": "thermal-fire-detection",
+      "title": "Early Fire Detection and Monitoring System",
+      "summary": "A thermal-imaging early fire detection and suppression system for server rooms. A Pico 2 W sensing unit streams thermal frames to a cloud-hosted machine-learning classifier that separates fires from merely hot objects.",
+      "content": "## Overview\nServer rooms contain equipment that is hot by design, so a simple temperature threshold either misses small, distant flames or raises false alarms on harmless hot objects. This final-year capstone project at the University of Johannesburg is a thermal early fire detection and suppression system that detects a fire by its behaviour, not by its temperature alone.\n\n## How it works\n- **Sensing unit:** A custom PCB built around a Raspberry Pi Pico 2 W captures 32 × 24 thermal frames and measures ambient temperature with a DS18B20.\n- **Cloud classification:** Each frame is uploaded to a server on AWS (FastAPI), where a random forest classifier sorts the scene into **Normal**, **Warning** (hot, non-fire objects) or **Fire**. The verdict is returned in about 20 ms.\n- **Safe fallback:** If the server does not answer within 3 s, the device falls back to its own 45 °C and 65 °C thresholds. Safety rails that detect a steadily rising temperature or a growing hot area stay active in both modes.\n- **Suppression interlock:** Firmware logic drives suppression only under defined conditions.\n- **Dashboard:** A web dashboard provides live monitoring and a Data Capture page for recording labelled thermal sessions.\n\n## Machine-learning results\nThe classifier uses 14 features calculated over windows of five frames, including hotspot size, sharpness, flicker, rate of rise and movement. It was trained on 60 recorded sessions (about 5 900 frames) of Normal, Warning and Fire scenes, and evaluated by session-based cross-validation so that every result comes from sessions the model had never seen.\n\n| Measure | Result | Target |\n|---|---|---|\n| Accuracy on unseen sessions | 87.0 % | ≥ 89 % |\n| False-positive rate | 3.7 % | ≤ 10 % |\n| Fire sessions that raised an alarm | 13 of 14 | — |\n\nThe classifier never confused a fire with a normal scene. All its errors are between Warning and Fire, mostly from soldering-iron tips, which look like a small flame at this sensor resolution. The accuracy target was narrowly missed, and the dataset is expected to close that gap with corrected labels and more Warning recordings.\n\n## Acknowledgements\nEasyEDA assisted with sourcing the equipment, and AWS provided free credits for hosting.",
+      "url": "https://fyp.appelirhsa.co.za",
+      "repo_url": "https://github.com/appelirhsa/early-fire-detection.git",
+      "thumbnail": "/uploads/images/Gemini_Generated_Image_ed8eyoed8eyoed8e.webp",
+      "contain": false,
+      "tags": [
+        "Embedded Systems",
+        "Machine Learning",
+        "Thermal Imaging",
+        "Fire Detection",
+        "Raspberry Pi Pico",
+        "MicroPython",
+        "FastAPI",
+        "AWS",
+        "PCB Design",
+        "IoT"
+      ],
+      "files": [],
+      "featured": true,
+      "visible": true
+    },
+    {
       "id": "securepulse",
       "title": "SecurePulse Health & Safety Bracelet",
       "summary": "A wearable health-and-safety concept with a product website and a live-style monitoring dashboard.",
       "content": "## Overview\n\nSecurePulse is a wearable bracelet concept that monitors health and raises real-time safety alerts, supported by a product website and a monitoring dashboard.\n\n## Features designed\n\n- **Health monitoring:** heart rate, temperature and activity levels\n- **Emergency SOS:** alerts emergency contacts with the wearer's location\n- **Real-time tracking:** GPS location with geofenced safety zones\n- **Tamper alert:** notification if the bracelet is forcibly removed or damaged\n\n## Built with\n\nHTML, CSS and JavaScript for the product site and dashboard.",
       "url": "/secure_pulse.html",
-      "repo_url": "",
-      "thumbnail": "/uploads/images/safepulse.webp",
+      "repo_url": "https://github.com/appelirhsa/securepulse.git",
+      "thumbnail": "/uploads/images/Gemini_Generated_Image_vrz1cmvrz1cmvrz1.webp",
       "contain": false,
       "tags": [
         "Wearable",
@@ -161,8 +186,8 @@
       "content": "## Overview\n\nLed research on the technical and environmental causes of water shortages in Johannesburg.\n\n## Approach\n\n- Mapped how electricity outages and infrastructure strain feed into water supply failures\n- Analysed power failures and climate patterns\n- Produced actionable recommendations and presented the findings to university stakeholders\n\n## Skills used\n\nResearch, systems thinking, data analysis and technical writing.",
       "url": "",
       "repo_url": "",
-      "thumbnail": "/uploads/images/water-level-sensor.webp",
-      "contain": true,
+      "thumbnail": "/uploads/images/Gemini_Generated_Image_vrz1cmvrz1cmvrz1-1.webp",
+      "contain": false,
       "tags": [
         "Research",
         "Systems thinking",
@@ -179,8 +204,8 @@
       "content": "## Overview\n\nAnalysed experimental gravity data from Jupiter with a custom-built C++ program.\n\n## What it does\n\n- Computes mean, median, mode, minimum, maximum and histograms\n- Uses OpenMP to process the data in parallel\n\n## Skills used\n\nC++, OpenMP, data visualisation and numerical methods.",
       "url": "",
       "repo_url": "",
-      "thumbnail": "/uploads/images/gravity-data.webp",
-      "contain": true,
+      "thumbnail": "/uploads/images/Gemini_Generated_Image_vrz1cmvrz1cmvrz1-2-2.webp",
+      "contain": false,
       "tags": [
         "C++",
         "OpenMP",
@@ -197,7 +222,7 @@
       "content": "## Overview\n\nA site that explains blockchain fundamentals with real-time data, crypto statistics, educational articles and interactive components.\n\n**Status:** in progress.\n\n## Skills used\n\nHTML, CSS, JavaScript, React and API integration.",
       "url": "",
       "repo_url": "",
-      "thumbnail": "/uploads/images/blockchain-nodes.webp",
+      "thumbnail": "/uploads/images/Gemini_Generated_Image_vrz1cmvrz1cmvrz1-3-2.webp",
       "contain": false,
       "tags": [
         "React",
