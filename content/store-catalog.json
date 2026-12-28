@@ -8,7 +8,7 @@
     "announcement": "Free delivery on orders above R1 000",
     "banner_title": "Quality products and expert services",
     "banner_text": "Shop physical products, instant digital downloads and professional services, all in one place.",
-    "banner_image": "",
+    "banner_image": "/uploads/images/e46e33bb-86aa-4ef1-aa7a-bcf1e11a154f.jpg",
     "intro": "Electronic and electrical products and services, made and delivered personally.",
     "seller_name": "Aphiwe Mthembu",
     "seller_address": "Pietermaritzburg, South Africa",
@@ -20,6 +20,9 @@
     "collection_note": "Collection by arrangement after your order is confirmed.",
     "eft_instructions": "",
     "notify_email": "aphiwe.net@gmail.com",
+    "mail_signoff": "Aphiwe Mthembu",
+    "mail_title": "Founder",
+    "mail_note": "",
     "download_limit": 5,
     "return_days": 7
   }
