@@ -29,7 +29,7 @@
     }
 
     // Target zoom: 1.0x at top -> 1.35x after 500px of scrolling
-    if (heroPhoto && !reduceMotion) {
+    if (heroPhoto) {
       const progress = Math.min(Math.max(y / 500, 0), 1);
       targetScale = 1 + progress * 0.35;
     }

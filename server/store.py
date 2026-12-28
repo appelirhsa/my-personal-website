@@ -23,6 +23,7 @@ import time
 from contextlib import contextmanager
 from datetime import date, datetime, timedelta, timezone
 from email.message import EmailMessage
+from email.utils import formataddr, parseaddr
 from pathlib import Path
 from typing import Literal
 from urllib.parse import quote_plus, urlencode
@@ -33,6 +34,8 @@ from fastapi import BackgroundTasks, Depends, File, HTTPException, Request, Uplo
 from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, RedirectResponse
 from pydantic import BaseModel, Field, field_validator
 from starlette.concurrency import run_in_threadpool
+
+import mailer
 
 KINDS = ("physical", "digital", "service_fixed", "service_quote")
 KIND_LABEL = {"physical": "Product", "digital": "Digital download", "service_fixed": "Service (fixed price)",
@@ -67,6 +70,9 @@ DEFAULT_SETTINGS = {
     "collection_note": "Collection by arrangement after your order is confirmed.",
     "eft_instructions": "",
     "notify_email": "",
+    "mail_signoff": "Aphiwe",
+    "mail_title": "",
+    "mail_note": "",
     "download_limit": 5,
     "return_days": 7,
 }
@@ -136,6 +142,7 @@ class Store:
 
     def __init__(self, data_dir: Path, root: Path, site_url: str, save_file, client_ip, contact_email):
         self.root, self.site_url = root, site_url
+        mailer.SITE_URL = site_url.rstrip("/")
         self.db_path = data_dir / "store.db"
         self.downloads = data_dir / "downloads"
         self.downloads.mkdir(parents=True, exist_ok=True)
@@ -572,18 +579,24 @@ class Store:
         return cid, v
 
     # ---- email (optional; configure SMTP_* in .env) --------------------------------------------------------
-    def send_mail(self, to: str, subject: str, body: str) -> None:
+    def send_mail(self, to: str, subject: str, body: str, html: str | None = None, reply_to: str | None = None) -> None:
         host = os.environ.get("SMTP_HOST", "")
         if host == "console":  # local testing only: print instead of sending
-            print(f"--- email to {to}: {subject}\n{body}\n---", flush=True)
+            print(f"--- email to {to}: {subject}\n{body}\n{'[html version attached]' if html else ''}---", flush=True)
             return
         sender = os.environ.get("SMTP_FROM", "") or os.environ.get("SMTP_USER", "")
         if not (host and sender and to):
             return
         try:
             msg = EmailMessage()
-            msg["From"], msg["To"], msg["Subject"] = sender, to, subject
+            name, addr = parseaddr(sender)
+            msg["From"] = formataddr((name or self.settings().get("store_name", "Appelirhsa"), addr or sender))
+            msg["To"], msg["Subject"] = to, subject
+            if reply_to:
+                msg["Reply-To"] = reply_to
             msg.set_content(body)
+            if html:
+                msg.add_alternative(html, subtype="html")
             port = int(os.environ.get("SMTP_PORT", "587"))
             if port == 465:
                 srv = smtplib.SMTP_SSL(host, port, timeout=15)
@@ -594,8 +607,14 @@ class Store:
                 srv.login(os.environ["SMTP_USER"], os.environ.get("SMTP_PASS", ""))
             srv.send_message(msg)
             srv.quit()
-        except Exception as e:  # never let email trouble break an order
-            print("store: email failed:", type(e).__name__)
+        except Exception as ex:  # never let email trouble break an order
+            print("store: email failed:", type(ex).__name__)
+
+    def mail(self, to: str, built: tuple[str, str, str]) -> None:
+        """Send one of the personalised emails from mailer.py, with replies going to the seller."""
+        cfg = self.settings()
+        subject, text, html = built
+        self.send_mail(to, subject, text, html, reply_to=cfg.get("seller_email") or cfg.get("notify_email") or None)
 
     def order_link(self, o: dict) -> str:
         return f"{self.site_url}/order/{o['number']}?t={o['token']}"
@@ -603,22 +622,28 @@ class Store:
     def notify_placed(self, oid: int) -> None:
         with self.ro() as c:
             o = self.order_full(c, "id=?", oid)
+        cfg = self.settings()
+        self.mail(o["email"], mailer.order_placed(cfg, o, self.order_link(o), rand))
         lines = "\n".join(f"  {i['qty']} x {i['title']}  {rand(i['unit_cents'] * i['qty'])}" for i in o["items"])
-        self.send_mail(o["email"], f"Your order {o['number']}",
-                       f"Hi {o['name'].split(' ')[0]},\n\nThanks for your order {o['number']}.\n\n{lines}\n\nTotal: {rand(o['total_cents'])}\n\n"
-                       f"Track your order, pay, or download your files here:\n{self.order_link(o)}\n")
-        to = self.settings()["notify_email"] or self.settings()["seller_email"]
+        to = cfg["notify_email"] or cfg["seller_email"]
         self.send_mail(to, f"New order {o['number']} ({rand(o['total_cents'])})",
-                       f"{o['name']} <{o['email']}>\n{lines}\n\nTotal: {rand(o['total_cents'])}\nPayment: {o['payment_method']}\n")
+                       f"{o['name']} <{o['email']}>\n{lines}\n\nTotal: {rand(o['total_cents'])}\nPayment: {o['payment_method']}\n"
+                       f"Open: {self.site_url}/admin/store#/orders\n", reply_to=o["email"])
 
     def notify_paid(self, oid: int) -> None:
         with self.ro() as c:
             o = self.order_full(c, "id=?", oid)
-        self.send_mail(o["email"], f"Payment received for {o['number']}",
-                       f"Hi {o['name'].split(' ')[0]},\n\nWe have received your payment for order {o['number']}. Thank you.\n"
-                       f"Your order page (with any downloads): {self.order_link(o)}\n")
-        to = self.settings()["notify_email"] or self.settings()["seller_email"]
-        self.send_mail(to, f"Order {o['number']} paid ({rand(o['total_cents'])})", f"{o['name']} paid. Open the admin to fulfil it.")
+        cfg = self.settings()
+        self.mail(o["email"], mailer.order_paid(cfg, o, self.order_link(o), rand))
+        to = cfg["notify_email"] or cfg["seller_email"]
+        self.send_mail(to, f"Order {o['number']} paid ({rand(o['total_cents'])})",
+                       f"{o['name']} paid. Open the admin to fulfil it: {self.site_url}/admin/store#/orders\n", reply_to=o["email"])
+
+    def notify_fulfilled(self, oid: int) -> None:
+        with self.ro() as c:
+            o = self.order_full(c, "id=?", oid)
+        if o and o["fulfilment"] == "fulfilled":
+            self.mail(o["email"], mailer.order_fulfilled(self.settings(), o, self.order_link(o)))
 
 
 # ---------------------------------------------------------------------------------------------- request models
@@ -747,6 +772,9 @@ class SettingsIn(BaseModel):
     collection_note: str = Field("", max_length=300)
     eft_instructions: str = Field("", max_length=1000)
     notify_email: str = Field("", max_length=254)
+    mail_signoff: str = Field("Aphiwe", max_length=60)
+    mail_title: str = Field("", max_length=80)
+    mail_note: str = Field("", max_length=300)
     download_limit: int = Field(5, ge=1, le=100)
     return_days: int = Field(7, ge=7, le=60)
 
@@ -943,7 +971,9 @@ def register(app, *, require_admin, save_file, render, root: Path, data_dir: Pat
                        clean(body.message, 3000), now()))
         to = st.settings()["notify_email"] or st.settings()["seller_email"]
         background.add_task(st.send_mail, to, f"New enquiry: {title or 'general'}",
-                            f"{clean(body.name, 100)} <{body.email}> {clean(body.phone, 30)}\n\n{clean(body.message, 3000)}")
+                            f"{clean(body.name, 100)} <{body.email}> {clean(body.phone, 30)}\n\n{clean(body.message, 3000)}",
+                            None, body.email)
+        background.add_task(st.mail, body.email, mailer.enquiry_ack(st.settings(), clean(body.name, 100), title, clean(body.message, 3000)))
         return {"ok": True}
 
     @app.post("/payfast/notify")
@@ -1114,7 +1144,7 @@ def register(app, *, require_admin, save_file, render, root: Path, data_dir: Pat
 
     @app.post("/api/admin/store/orders/{oid}/action", dependencies=admin)
     def a_order_action(oid: int, body: ActionIn, background: BackgroundTasks):
-        paid_now = False
+        paid_now = fulfilled_now = False
         with st.tx() as c:
             o = c.execute("SELECT * FROM orders WHERE id=?", (oid,)).fetchone()
             if not o:
@@ -1140,8 +1170,11 @@ def register(app, *, require_admin, save_file, render, root: Path, data_dir: Pat
                 c.execute("UPDATE orders SET fulfilment=? WHERE id=?", ("fulfilled" if body.action == "fulfil" else "unfulfilled", oid))
                 if body.action == "fulfil" and body.tracking:
                     c.execute("UPDATE orders SET tracking=? WHERE id=?", (clean(body.tracking, 300), oid))
+                fulfilled_now = body.action == "fulfil"
         if paid_now:
             background.add_task(st.notify_paid, oid)
+        if fulfilled_now:
+            background.add_task(st.notify_fulfilled, oid)
         return {"ok": True}
 
     @app.get("/api/admin/store/customers", dependencies=admin)
@@ -1287,8 +1320,7 @@ def register(app, *, require_admin, save_file, render, root: Path, data_dir: Pat
             cur = c.execute("INSERT INTO customers(email,name,pw_hash,created,last_login) VALUES(?,?,?,?,?)",
                             (body.email.lower(), clean(body.name, 100), h, now(), now()))
             cid = cur.lastrowid
-        background.add_task(st.send_mail, body.email, f"Welcome to {st.settings()['store_name']}",
-                            f"Hi {clean(body.name, 100).split(' ')[0]},\n\nYour account is ready. Log in any time: {site_url}/account\n")
+        background.add_task(st.mail, body.email, mailer.welcome(st.settings(), clean(body.name, 100), site_url))
         resp = JSONResponse({"ok": True, "url": "/account"})
         set_session(resp, cid, 1)
         return resp
@@ -1328,9 +1360,7 @@ def register(app, *, require_admin, save_file, render, root: Path, data_dir: Pat
                 c.execute("DELETE FROM pw_resets WHERE customer_id=?", (r["id"],))
                 c.execute("INSERT INTO pw_resets VALUES(?,?,?,0)", (hashlib.sha256(raw.encode()).hexdigest(), r["id"],
                           (datetime.now(timezone.utc) + timedelta(hours=1)).strftime("%Y-%m-%dT%H:%M:%SZ")))
-                background.add_task(st.send_mail, body.email.strip(), f"Reset your {st.settings()['store_name']} password",
-                                    f"Hi {r['name'].split(' ')[0]},\n\nUse this link within 1 hour to choose a new password:\n"
-                                    f"{site_url}/account/reset?token={raw}\n\nIf you didn't ask for this, ignore this email. Your password stays the same.\n")
+                background.add_task(st.mail, body.email.strip(), mailer.reset(st.settings(), r["name"], f"{site_url}/account/reset?token={raw}"))
         # Same answer whether or not the email exists, so nobody can probe for accounts.
         return {"ok": True}
 

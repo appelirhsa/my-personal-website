@@ -384,10 +384,11 @@ async function vSettings() {
     const body = { enabled: g('enabled'), store_name: g('store_name'), tagline: g('tagline'), announcement: g('announcement'), banner_title: g('banner_title'), banner_text: g('banner_text'), banner_image: g('banner_image'), intro: g('intro'), seller_name: g('seller_name'), seller_address: g('seller_address'),
       seller_email: g('seller_email'), seller_phone: g('seller_phone'), shipping_flat_cents: toCents(g('shipping_flat_cents')) || 0,
       free_shipping_over_cents: toCents(g('free_shipping_over_cents')) || 0, allow_collection: g('allow_collection'), collection_note: g('collection_note'),
-      eft_instructions: g('eft_instructions'), notify_email: g('notify_email'), download_limit: +g('download_limit') || 5, return_days: +g('return_days') || 7 };
+      eft_instructions: g('eft_instructions'), notify_email: g('notify_email'), mail_signoff: g('mail_signoff'), mail_title: g('mail_title'), mail_note: g('mail_note'), download_limit: +g('download_limit') || 5, return_days: +g('return_days') || 7 };
     try { await api(S + '/settings', { method: 'PUT', json: body }); toast('Settings saved'); } catch (e) { toast(e.message, true); }
   };
   el.eft_instructions = h('textarea', { rows: 4 }, s.eft_instructions);
+  el.mail_note = h('textarea', { rows: 3, maxlength: 300 }, s.mail_note || '');
   await shell('settings', [
     h('div', { class: 'card' }, h('h3', {}, 'Connections'),
       h('p', {}, 'PayFast: ', h('span', { class: 'badge ' + (s._payfast ? (s._testmode ? 'warn' : 'ok') : 'bad') }, s._payfast ? (s._testmode ? 'Connected (test mode)' : 'Connected (live)') : 'Not connected')),
@@ -406,6 +407,9 @@ async function vSettings() {
     h('div', { class: 'card' }, h('h3', {}, 'Seller details (shown on Terms of Sale; required by law)'),
       field('Your full name', t('seller_name'), 'The person who legally sells the items.'), field('Physical address', t('seller_address')),
       h('div', { class: 'grid2' }, field('Email', t('seller_email')), field('Phone', t('seller_phone'))), field('Send order alerts to', t('notify_email'), 'Defaults to the email above.')),
+    h('div', { class: 'card' }, h('h3', {}, 'Customer emails'),
+      h('div', { class: 'grid2' }, field('Signature name', t('mail_signoff'), 'Shown under "Warm regards".'), field('Signature title (optional)', t('mail_title'), 'For example: Electrical and Electronic Engineer')),
+      field('Personal note (optional)', el.mail_note, 'A line added to order emails, for example a thank-you or a tip. Leave empty for none.')),
     h('div', { class: 'card' }, h('h3', {}, 'Delivery'),
       h('div', { class: 'grid2' }, field('Delivery fee (R)', money('shipping_flat_cents')), field('Free delivery over (R)', money('free_shipping_over_cents'), '0 = never free')),
       bool('allow_collection', 'Allow collection'), field('Collection note', t('collection_note'))),
