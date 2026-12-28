@@ -71,7 +71,7 @@ DEFAULT_SETTINGS = {
     "eft_instructions": "",
     "notify_email": "",
     "mail_signoff": "Aphiwe",
-    "mail_title": "",
+    "mail_title": "Founder",
     "mail_note": "",
     "download_limit": 5,
     "return_days": 7,
@@ -596,7 +596,13 @@ class Store:
                 msg["Reply-To"] = reply_to
             msg.set_content(body)
             if html:
-                msg.add_alternative(html, subtype="html")
+                logo = self.root / "public" / "images" / "email-logo.png"
+                if mailer.LOGO_SRC in html and logo.is_file():
+                    msg.add_alternative(html, subtype="html")
+                    msg.get_payload()[1].add_related(logo.read_bytes(), "image", "png", cid=f"<{mailer.LOGO_CID}>",
+                                                     disposition="inline", filename="appelirhsa-logo.png")
+                else:  # logo file missing: fall back to the hosted copy
+                    msg.add_alternative(html.replace(mailer.LOGO_SRC, f"{mailer.SITE_URL}/images/email-logo.png"), subtype="html")
             port = int(os.environ.get("SMTP_PORT", "587"))
             if port == 465:
                 srv = smtplib.SMTP_SSL(host, port, timeout=15)
@@ -773,7 +779,7 @@ class SettingsIn(BaseModel):
     eft_instructions: str = Field("", max_length=1000)
     notify_email: str = Field("", max_length=254)
     mail_signoff: str = Field("Aphiwe", max_length=60)
-    mail_title: str = Field("", max_length=80)
+    mail_title: str = Field("Founder", max_length=80)
     mail_note: str = Field("", max_length=300)
     download_limit: int = Field(5, ge=1, le=100)
     return_days: int = Field(7, ge=7, le=60)

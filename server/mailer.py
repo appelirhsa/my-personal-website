@@ -16,6 +16,9 @@ SITE_URL = "https://appelirhsa.co.za"  # set from the app at start-up (Store.__i
 INK, ACCENT, MUTED, LINE, BG = "#111827", "#6d3cf0", "#6b7280", "#e5e7eb", "#f3f4f6"
 FONT = "-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif"
 
+LOGO_CID = "appelirhsa-logo"  # the logo is attached inside each email so it shows without "load images"
+LOGO_SRC = f"cid:{LOGO_CID}"
+
 PAY_LABEL = {"payfast": "Card or instant EFT (PayFast)", "eft": "Manual EFT", "free": "No payment required"}
 
 
@@ -70,7 +73,7 @@ def _signature_html(cfg: dict) -> str:
         parts.append(f'<a href="mailto:{e(cfg["seller_email"], quote=True)}" style="color:{INK};text-decoration:none">{e(cfg["seller_email"])}</a>')
     parts.append(f'<a href="{e(SITE_URL, quote=True)}" style="color:{ACCENT};text-decoration:none">{e(SITE_URL.replace("https://", ""))}</a>')
     return f"""<table role="presentation" cellspacing="0" cellpadding="0" style="margin-top:28px"><tr>
-<td style="padding-right:14px;vertical-align:top"><img src="{e(SITE_URL)}/images/email-logo.png" width="44" height="44" alt="{store}" style="display:block;border:0;border-radius:10px"></td>
+<td style="padding-right:14px;vertical-align:top"><img src="{LOGO_SRC}" width="44" height="44" alt="{store}" style="display:block;border:0;border-radius:10px"></td>
 <td style="border-left:3px solid {ACCENT};padding-left:14px;font-family:{FONT}">
 <div style="font-size:15px;color:{MUTED};margin-bottom:6px">Warm regards,</div>
 <div style="font-size:16px;font-weight:700;color:{INK};line-height:1.3">{name}</div>{title}
@@ -160,7 +163,7 @@ def build(cfg: dict, heading: str, paras: list[str], *, subject: str, preheader:
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:{BG}"><tr><td align="center" style="padding:28px 12px">
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:600px">
 <tr><td style="padding:0 4px 16px"><table role="presentation" cellspacing="0" cellpadding="0"><tr>
-<td style="vertical-align:middle"><img src="{e(SITE_URL)}/images/email-logo.png" width="40" height="40" alt="" style="display:block;border:0;border-radius:9px"></td>
+<td style="vertical-align:middle"><img src="{LOGO_SRC}" width="40" height="40" alt="" style="display:block;border:0;border-radius:9px"></td>
 <td style="vertical-align:middle;padding-left:12px;font-size:20px;font-weight:700;letter-spacing:-.02em;color:{INK};font-family:{FONT}">{e(store)}</td></tr></table></td></tr>
 <tr><td style="background:#ffffff;border-radius:16px;border-top:4px solid {ACCENT};padding:34px 34px 30px;font-family:{FONT}">
 {f'<div style="font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:{ACCENT};margin-bottom:10px">{e(label)}</div>' if label else ''}
