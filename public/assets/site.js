@@ -7,22 +7,52 @@
   });
 
 
-  // Nav hides on scroll down, returns on scroll up; hero photo drifts slower than the page
-  const nav = document.querySelector('.nav'), photo = document.querySelector('.hero-photo');
-  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let lastY = window.scrollY, ticking = false;
-  const onScroll = () => {
+  // Scroll-driven navbar fade & smooth hero photo zoom
+  const nav = document.querySelector('.nav');
+  const heroPhoto = document.querySelector('.hero-photo');
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let lastY = window.scrollY;
+  let currentScale = 1;
+  let targetScale = 1;
+
+  const updateScrollTargets = () => {
     const y = window.scrollY;
-    if (nav && !calm) {
+
+    // Fade/slide navbar out when scrolling down (unless mobile menu is open)
+    if (nav) {
       const menuOpen = links && links.classList.contains('open');
-      if (y > lastY + 6 && y > 120 && !menuOpen) nav.classList.add('hide');
-      else if (y < lastY - 6 || y < 120) nav.classList.remove('hide');
+      if (!menuOpen && y > 60 && y > lastY) {
+        nav.classList.add('nav-hidden');
+      } else if (y < lastY || y <= 60) {
+        nav.classList.remove('nav-hidden');
+      }
     }
-    if (photo && !calm && y < window.innerHeight * 1.2) photo.style.setProperty('--py', (y * 0.22).toFixed(1) + 'px');
-    lastY = y; ticking = false;
+
+    // Target zoom: 1.0x at top -> 1.35x after 500px of scrolling
+    if (heroPhoto && !reduceMotion) {
+      const progress = Math.min(Math.max(y / 500, 0), 1);
+      targetScale = 1 + progress * 0.35;
+    }
+
+    lastY = y;
   };
-  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
-  onScroll();
+
+  const animateHero = () => {
+    if (heroPhoto) {
+      currentScale += (targetScale - currentScale) * 0.12;
+      if (Math.abs(targetScale - currentScale) > 0.0005) {
+        const s = currentScale.toFixed(4);
+        heroPhoto.style.transform = window.innerWidth <= 900
+          ? `scale(${s})`
+          : `translateX(-50%) scale(${s})`;
+      }
+    }
+    requestAnimationFrame(animateHero);
+  };
+
+  window.addEventListener('scroll', updateScrollTargets, { passive: true });
+  updateScrollTargets();
+  if (heroPhoto) requestAnimationFrame(animateHero);
 
   // Fade-up on scroll (content is visible without JS; this only enhances)
   if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
